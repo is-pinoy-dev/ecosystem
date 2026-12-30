@@ -4,6 +4,7 @@ import { Button } from "@is-pinoy-dev/ui/components/button"
 import { Container } from "@is-pinoy-dev/ui/components/container"
 import { PhilippinesNetwork } from "@/components/philippines-network"
 import { ProgressLink } from "@/components/progress-link"
+import coast from "@/lib/relief/coast.json"
 import { getRegisteredSubdomainProfiles } from "@/lib/subdomains"
 
 const NETWORK_PROFILE_LIMIT = 16
@@ -14,7 +15,7 @@ export async function HeroSection() {
     id: entry.subdomain,
     subdomain: `${entry.subdomain}.is-pinoy.dev`,
     github: entry.github,
-    avatarUrl: `https://avatars.githubusercontent.com/${encodeURIComponent(entry.github)}?size=96`,
+    avatarUrl: `https://avatars.githubusercontent.com/${encodeURIComponent(entry.github)}?size=160`,
     profileUrl: `https://${entry.subdomain}.is-pinoy.dev`,
   }))
 
@@ -42,7 +43,7 @@ export async function HeroSection() {
             and be part of the growing Filipino developer network.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row">
+          <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
             <Button asChild size="lg" className="h-12 min-w-[190px] gap-2 px-5">
               <Link href="#claim">
                 Claim your subdomain
@@ -80,8 +81,8 @@ export async function HeroSection() {
           </div>
         </div>
 
-        <div className="hero-network relative min-h-[430px] md:min-h-0">
-          <PhilippinesNetwork profiles={profiles} />
+        <div className="hero-network relative mt-8 min-h-[430px] md:mt-0 md:min-h-0">
+          <PhilippinesNetwork profiles={profiles} coast={coast} />
         </div>
       </Container>
     </section>
