@@ -1,3 +1,4 @@
+import { HostLink } from "@/components/host-link"
 import { compactCount } from "@/lib/format"
 import type { PortfolioData } from "@/lib/portfolio-data"
 
@@ -58,7 +59,7 @@ export function DraftDesign({ data }: { data: PortfolioData }) {
                 </a>
               </span>
             ))}{" "}
-            · {compactCount(stats.followers)} followers · is-pinoy.dev
+            · {compactCount(stats.followers)} followers · <HostLink />
           </div>
         </div>
       </div>

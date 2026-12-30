@@ -73,16 +73,29 @@ export function BadgeThemes({
         })}
       </div>
 
-      <Embed embedUrl={embedUrl(selected)} linkUrl={linkUrl} />
+      <Embed
+        embedUrl={embedUrl(selected)}
+        linkUrl={linkUrl}
+        alt={linkUrl.replace("https://", "")}
+      />
     </div>
   )
 }
 
-function Embed({ embedUrl, linkUrl }: { embedUrl: string; linkUrl: string }) {
+/** `alt` names where the badge leads, for screen readers and search engines. */
+function Embed({
+  embedUrl,
+  linkUrl,
+  alt,
+}: {
+  embedUrl: string
+  linkUrl: string
+  alt: string
+}) {
   const fullUrl = `https://badges.is-pinoy.dev${embedUrl}`
 
-  const md = `[![Badge](${fullUrl})](${linkUrl})`
-  const html = `<a href="${linkUrl}"><img src="${fullUrl}" alt="Badge" /></a>`
+  const md = `[![${alt}](${fullUrl})](${linkUrl})`
+  const html = `<a href="${linkUrl}"><img src="${fullUrl}" alt="${alt}" /></a>`
 
   return (
     <Tabs items={["Markdown", "HTML"]}>

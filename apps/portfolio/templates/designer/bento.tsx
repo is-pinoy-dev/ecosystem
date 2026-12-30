@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { HostLink } from "@/components/host-link"
 import { compactCount } from "@/lib/format"
 import type { PortfolioData } from "@/lib/portfolio-data"
 
@@ -120,7 +121,9 @@ export function BentoDesign({ data }: { data: PortfolioData }) {
 
         <footer className="bento-foot">
           <span>Built from a live GitHub profile</span>
-          <span>Hosted by is-pinoy.dev</span>
+          <span>
+            Hosted by <HostLink />
+          </span>
         </footer>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { HostLink } from "@/components/host-link"
 import { compactCount } from "@/lib/format"
 import type { PortfolioData } from "@/lib/portfolio-data"
 
@@ -10,7 +11,9 @@ export function BroadsheetDesign({ data }: { data: PortfolioData }) {
     <div className="dt-root dt-broadsheet">
       <div className="pg">
         <div className="masthead">
-          <div className="kicker">The Portfolio · Est. MMXXVI · is-pinoy.dev</div>
+          <div className="kicker">
+            The Portfolio · Est. MMXXVI · <HostLink />
+          </div>
           <div className="drule" />
           <h1>{profile.name ?? profile.login}</h1>
           {roleLine ? <div className="role">{roleLine}</div> : null}
