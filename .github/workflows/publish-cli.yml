@@ -39,7 +39,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build packages
-        run: pnpm --filter @is-pinoy-dev/schemas build && pnpm --filter @is-pinoy-dev/validate build && pnpm --filter @is-pinoy-dev/registry build && pnpm --filter @is-pinoy-dev/cli build
+        run: pnpm --filter @is-pinoy-dev/schemas build && pnpm --filter @is-pinoy-dev/validate build && pnpm --filter @is-pinoy-dev/registry build && pnpm --filter @is-pinoy-dev/cli build && pnpm --filter @is-pinoy-dev/status build
 
       - name: Create release PR or publish
         uses: changesets/action@v1
