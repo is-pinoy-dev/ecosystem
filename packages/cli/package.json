@@ -1,6 +1,22 @@
 {
   "name": "@is-pinoy-dev/cli",
   "version": "0.10.0",
+  "description": "Command-line tool for is-pinoy.dev, the free subdomain service for Filipino developers. Validates subdomain files and syncs DNS records to Cloudflare.",
+  "keywords": [
+    "is-pinoy.dev",
+    "cli",
+    "subdomain",
+    "dns",
+    "cloudflare",
+    "philippines"
+  ],
+  "homepage": "https://is-pinoy.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/is-pinoy-dev/ecosystem.git",
+    "directory": "packages/cli"
+  },
+  "bugs": "https://github.com/is-pinoy-dev/ecosystem/issues",
   "type": "module",
   "bin": {
     "is-pinoy": "./dist/index.js"

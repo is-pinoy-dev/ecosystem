@@ -53,6 +53,7 @@
 .dt-broadsheet .pg { max-width: 760px; margin: 0 auto; padding: 60px 40px 80px; }
 .dt-broadsheet .masthead { text-align: center; border-bottom: 1px solid #1c1a17; padding-bottom: 20px; }
 .dt-broadsheet .kicker { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #6b5f4a; }
+.dt-broadsheet .kicker a { color: #8a3b2a; text-decoration: underline; text-underline-offset: 3px; }
 .dt-broadsheet .drule { border-top: 3px double #1c1a17; margin: 8px 0; }
 .dt-broadsheet h1 { font-size: clamp(40px, 8vw, 68px); font-weight: 400; margin: 14px 0 6px; font-style: italic; overflow-wrap: anywhere; }
 .dt-broadsheet .role { font-size: 14px; letter-spacing: .2em; text-transform: uppercase; color: #6b5f4a; }
@@ -272,6 +273,7 @@
 .dt-bento .bento-repo > span:not(.bento-repo-index) { color: #53602f; font-size: 12px; line-height: 1.4; }
 .dt-bento .bento-repo small { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #39451e; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 .dt-bento .bento-foot { display: flex; justify-content: space-between; gap: 20px; padding: 20px 4px 0; color: #5d6b61; font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.dt-bento .bento-foot a { color: #3f5145; text-decoration: underline; text-underline-offset: 3px; }
 /* ============================ NOIR — cinematic, dark ============================ */
 .dt-noir { background: #0a0a09; color: #f0ecdf; font-family: "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 .dt-noir .pg { max-width: 1240px; margin: 0 auto; padding: 32px 42px 46px; }
@@ -379,6 +381,7 @@
 .dt-solar .solar-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-top: 70px; padding-top: 24px; border-top: 3px solid #171717; }
 .dt-solar .solar-foot strong { max-width: 12ch; color: #2025b9; font-size: 34px; line-height: 0.9; text-transform: uppercase; }
 .dt-solar .solar-foot span { font-size: 10px; font-weight: 900; letter-spacing: 0.1em; text-align: right; text-transform: uppercase; }
+.dt-solar .solar-foot a { color: #171717; text-decoration: underline; text-underline-offset: 3px; }
 /* Designer templates stay legible and navigable on narrow screens. */
 @media (max-width: 760px) {
   .dt-concrete .pg, .dt-broadsheet .pg, .dt-phosphor .pg, .dt-draft .pg, .dt-bubblegum .pg, .dt-grid .pg { padding-right: 20px; padding-left: 20px; }

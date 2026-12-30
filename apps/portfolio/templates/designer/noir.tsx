@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { HostLink } from "@/components/host-link"
 import { compactCount } from "@/lib/format"
 import type { PortfolioData } from "@/lib/portfolio-data"
 
@@ -118,7 +119,9 @@ export function NoirDesign({ data }: { data: PortfolioData }) {
           >
             github.com/{profile.login}
           </a>
-          <span>is-pinoy.dev</span>
+          <span>
+            <HostLink />
+          </span>
         </footer>
       </div>
     </div>

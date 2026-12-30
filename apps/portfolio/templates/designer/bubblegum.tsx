@@ -1,3 +1,4 @@
+import { HostLink } from "@/components/host-link"
 import { compactCount } from "@/lib/format"
 import type { PortfolioData } from "@/lib/portfolio-data"
 
@@ -66,7 +67,7 @@ export function BubblegumDesign({ data }: { data: PortfolioData }) {
           <a href={`https://github.com/${profile.login}`} target="_blank" rel="noopener noreferrer">
             @{profile.login}
           </a>{" "}
-          ✿ hosted on is-pinoy.dev
+          ✿ hosted on <HostLink />
         </div>
       </div>
     </div>

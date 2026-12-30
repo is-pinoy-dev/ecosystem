@@ -1,3 +1,4 @@
+import { HostLink } from "@/components/host-link"
 import { compactCount } from "@/lib/format"
 import type { PortfolioData } from "@/lib/portfolio-data"
 
@@ -67,7 +68,7 @@ export function GridDesign({ data }: { data: PortfolioData }) {
           <a href={`https://github.com/${profile.login}`} target="_blank" rel="noopener noreferrer">
             GitHub
           </a>{" "}
-          · is-pinoy.dev
+          · <HostLink />
         </div>
       </div>
     </div>

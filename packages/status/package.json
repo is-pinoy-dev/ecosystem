@@ -1,6 +1,20 @@
 {
   "name": "@is-pinoy-dev/status",
   "version": "0.2.0",
+  "description": "Shared TypeScript types for the status of is-pinoy.dev subdomains.",
+  "keywords": [
+    "is-pinoy.dev",
+    "subdomain",
+    "status",
+    "types"
+  ],
+  "homepage": "https://is-pinoy.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/is-pinoy-dev/ecosystem.git",
+    "directory": "packages/status"
+  },
+  "bugs": "https://github.com/is-pinoy-dev/ecosystem/issues",
   "type": "module",
   "scripts": {
     "build": "tsc",

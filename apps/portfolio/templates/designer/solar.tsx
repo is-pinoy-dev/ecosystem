@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { HostLink } from "@/components/host-link"
 import { compactCount } from "@/lib/format"
 import type { PortfolioData } from "@/lib/portfolio-data"
 
@@ -121,7 +122,9 @@ export function SolarDesign({ data }: { data: PortfolioData }) {
 
         <footer className="solar-foot">
           <strong>Let&apos;s make something bright.</strong>
-          <span>Live from GitHub · Hosted on is-pinoy.dev</span>
+          <span>
+            Live from GitHub · Hosted on <HostLink />
+          </span>
         </footer>
       </div>
     </div>

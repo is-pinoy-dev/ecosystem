@@ -1,7 +1,7 @@
 ---
 title: "8: After Merge"
 seoTitle: What Happens After Your Subdomain Is Approved
-description: Step 8 — What happens after your PR is merged and how to verify DNS propagation.
+description: Step 8 — What happens after your PR is merged, how to verify DNS propagation, and how to add your badge.
 ---
 
 ## Step 8: Wait for CI and review
@@ -51,6 +51,19 @@ Open an issue on the [domains repository](https://github.com/is-pinoy-dev/domain
 - Your subdomain
 - A link to the merged PR
 - The output of `dig yourname.is-pinoy.dev CNAME`
+
+## Show your badge
+
+Once your site loads, you can add a badge to your GitHub profile, README, or website. It's optional. Pick a theme, then copy the Markdown or HTML:
+
+<BadgeThemes basePath="/badge/yourname?type=member" themes={["dark", "gold", "light", "outlined"]} alt="member badge" />
+
+Replace `yourname` with your subdomain. For more styles, banners, and an animated version for websites, see [Badges](/badge-kit).
+
+<Callout type="info">
+  Badges are cached for up to 24 hours. If you opened yours before your PR was
+  merged, it may say "not found" until the next day.
+</Callout>
 
 ---
 

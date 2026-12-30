@@ -1,6 +1,21 @@
 {
   "name": "@is-pinoy-dev/schemas",
   "version": "1.6.1",
+  "description": "Zod schemas, TypeScript types and JSON Schema for is-pinoy.dev subdomain files.",
+  "keywords": [
+    "is-pinoy.dev",
+    "subdomain",
+    "dns",
+    "zod",
+    "json-schema"
+  ],
+  "homepage": "https://docs.is-pinoy.dev/guides/reference/json-format",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/is-pinoy-dev/ecosystem.git",
+    "directory": "packages/schemas"
+  },
+  "bugs": "https://github.com/is-pinoy-dev/ecosystem/issues",
   "type": "module",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
