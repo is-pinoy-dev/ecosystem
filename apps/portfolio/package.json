@@ -19,7 +19,7 @@
     "@is-pinoy-dev/validate": "workspace:*",
     "hast-util-sanitize": "^5.0.2",
     "lucide-react": "catalog:",
-    "next": "16.2.11",
+    "next": "16.4.6",
     "next-themes": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
