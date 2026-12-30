@@ -1,0 +1,146 @@
+---
+title: Netlify
+seoTitle: Connect a Free Subdomain to Netlify
+description: Connect your Netlify site to a free is-pinoy.dev subdomain. Add the domain, set the CNAME, turn on HTTPS, and fix Not Found and certificate errors.
+icon: Netlify
+---
+
+This guide walks you through connecting a site hosted on Netlify to an is-pinoy.dev subdomain. You need one `CNAME` record, which points your subdomain at your site's `*.netlify.app` address.
+
+## Prerequisites
+
+- Your portfolio is already deployed on Netlify, and its `*.netlify.app` address loads
+- You have chosen a subdomain (e.g. `yourname.is-pinoy.dev`)
+
+---
+
+<Steps>
+  <Step>
+    ## Add your subdomain in Netlify
+
+    1. Open your site in [Netlify](https://app.netlify.com)
+    2. In the left sidebar, select **Domain management**
+    3. Choose **Add a domain**, then **Add a domain you already own**
+    4. Enter your full subdomain and follow the prompts:
+
+    ```
+    yourname.is-pinoy.dev
+    ```
+
+    If Netlify asks how you want to manage DNS, choose an **external DNS provider**.
+
+    <Callout type="warn">
+      Do not set up Netlify DNS for this domain. It only works if you can change
+      the nameservers of `is-pinoy.dev`, which the registry manages. Your record
+      is created from your JSON file instead.
+    </Callout>
+
+    <Callout type="info">
+      Do this before you open your pull request. If Netlify
+      [asks for a TXT record](#netlify-asks-for-a-txt-record), it is better to
+      find out now.
+    </Callout>
+
+  </Step>
+  <Step>
+    ## Find your CNAME value
+
+    Your CNAME value is your site's Netlify address:
+
+    ```
+    your-site.netlify.app.
+    ```
+
+    Netlify shows the same value when you select **Pending DNS verification** next to your new domain.
+
+    <Callout type="info">
+      Leave out `https://` and any path. Keep the trailing dot (`.`), which is
+      the standard way to write a full DNS name.
+    </Callout>
+
+  </Step>
+  <Step>
+    ## Create your subdomain JSON file
+
+    Go to [Create Your JSON File](/guides/workflow/create-file) to add the value to your file. It should look like this:
+
+    ```json
+    {
+      "$schema": "https://raw.githubusercontent.com/is-pinoy-dev/ecosystem/main/packages/schemas/schema/v1/subdomain.schema.json",
+      "subdomain": "yourname",
+      "owner": {
+        "github": "your-github-username"
+      },
+      "records": {
+        "CNAME": {
+          "value": "your-site.netlify.app."
+        }
+      }
+    }
+    ```
+
+    Replace `yourname`, `your-github-username`, and `your-site` with your actual information.
+
+    <Callout type="warn">
+      Do not set `"proxied": true`. Netlify has to handle HTTPS itself to issue
+      your certificate, and the Cloudflare proxy gets in the way.
+    </Callout>
+
+  </Step>
+  <Step>
+    ## Check HTTPS after your PR is merged
+
+    Netlify issues a free certificate once your DNS record is live, so this step only works after the merge.
+
+    1. Go to **Domain management** and find the **HTTPS** section
+    2. Check that the certificate covers `yourname.is-pinoy.dev`
+    3. Open `https://yourname.is-pinoy.dev` in your browser
+
+    DNS usually updates within minutes, but Netlify says it can take up to a day.
+
+  </Step>
+</Steps>
+
+## Common errors
+
+Start by opening your `*.netlify.app` address. If that doesn't load either, the problem is with your Netlify site, and changing your DNS record won't fix it.
+
+### "Not Found - Request ID"
+
+Your subdomain reaches Netlify, but no site there is using it.
+
+- **Your `*.netlify.app` address works:** the domain is missing from your site. Add `yourname.is-pinoy.dev` under **Domain management**.
+- **Your `*.netlify.app` address also says Not Found:** the site was deleted or renamed. Deploy it again. If its address has changed, open a pull request with the new CNAME value.
+
+### "Your connection is not private"
+
+Chrome shows this with the code `NET::ERR_CERT_COMMON_NAME_INVALID`. Netlify is answering with its own `*.netlify.app` certificate because it has none for your subdomain yet.
+
+1. Check that `yourname.is-pinoy.dev` is listed under **Domain management**
+2. Check that your DNS record is live:
+
+```bash
+dig yourname.is-pinoy.dev CNAME +short
+```
+
+3. If both are right, look for an error in the **HTTPS** section and try **Renew certificate**
+
+### "Site not available" or `usage_exceeded`
+
+Your Netlify team has used up its monthly allowance. Netlify pauses every site on the team, not only the busy one. On the free plan, your sites come back when the next billing cycle starts, or sooner if you upgrade. See Netlify's guide to [resuming paused projects](https://docs.netlify.com/manage/accounts-and-billing/billing/resume-paused-projects/).
+
+### Netlify asks for a TXT record
+
+Netlify may ask you to prove ownership with a TXT record named `subdomain-owner-verification` or `netlify-challenge`. This can happen because other members already use `is-pinoy.dev` subdomains on their own Netlify accounts.
+
+You can't add this record through your JSON file. The registry only supports [Vercel's TXT record](/guides/reference/supported-records#txt) today. Open an issue on the [domains repository](https://github.com/is-pinoy-dev/domains/issues) with your subdomain and the record name Netlify shows, and a maintainer will help you from there.
+
+## Questions about `www` and A records
+
+**Do I need `www`?** No. `www.yourname.is-pinoy.dev` doesn't exist, and the registry can't create it, because names can't contain dots. Share the address without `www`.
+
+**Should I use an A record?** No. Netlify's A record and load balancer address are for main domains like `example.com`. A subdomain uses a CNAME.
+
+---
+
+Once your JSON file is ready, proceed to [Validate](/guides/workflow/validate).
