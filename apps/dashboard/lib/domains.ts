@@ -1,20 +1,18 @@
 // Registry data for the dashboard.
 //
 // Primary source is the local database — a read model of the
-// is-pinoy-dev/domains repo kept current by the sync workflow POSTing to
-// /api/registry/events after each Cloudflare sync. When the Cloudflare D1 env
-// vars are not configured the dashboard falls back to reading the repo via the
-// GitHub API (same source the public website reads): one listing call plus
-// one raw-content fetch per file, cached via Next's `revalidate`.
+// is-pinoy-dev/domains repo, refreshed by `POST /api/registry/refresh` on a
+// schedule. When the Cloudflare D1 env vars are not configured the dashboard
+// falls back to reading the repo via the GitHub API (same source the public
+// website reads): one listing call plus one raw-content fetch per file,
+// cached via Next's `revalidate`.
 
 import { asc } from "drizzle-orm"
 
 import { getDb, hasDatabase } from "@/lib/db"
 import { subdomains, type SyncStatus } from "@/lib/db/schema"
 import type { ScreenshotStatus } from "@/lib/db/schema"
-
-const DOMAINS_REPO = "is-pinoy-dev/domains"
-const REVALIDATE_SECONDS = 300
+import { fetchRegistryRecords } from "@/lib/registry/github"
 
 export interface RegistrySubdomain {
   subdomain: string
@@ -35,16 +33,6 @@ export interface RegistrySubdomain {
   screenshotFailureReason?: string | null
   screenshotRetryCount?: number
   screenshotVersion?: number
-}
-
-function githubHeaders(): Record<string, string> {
-  const headers: Record<string, string> = {
-    Accept: "application/vnd.github+json",
-  }
-  // Optional token raises the unauthenticated 60 req/hr rate limit. Works without.
-  const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN
-  if (token) headers.Authorization = `Bearer ${token}`
-  return headers
 }
 
 async function getSubdomainsFromDb(): Promise<RegistrySubdomain[]> {
@@ -112,57 +100,21 @@ export async function getRegistrySubdomains(): Promise<RegistrySubdomain[]> {
  * depends on nothing but the repo being public.
  */
 async function getSubdomainsFromGitHub(): Promise<RegistrySubdomain[]> {
-  let names: string[] = []
   try {
-    const res = await fetch(
-      `https://api.github.com/repos/${DOMAINS_REPO}/contents/subdomains`,
-      {
-        headers: githubHeaders(),
-        next: { revalidate: REVALIDATE_SECONDS },
-      }
-    )
-    if (res.ok) {
-      const files = (await res.json()) as { name: string }[]
-      names = files
-        .filter((f) => f.name.endsWith(".json"))
-        .map((f) => f.name.replace(/\.json$/, ""))
-    }
-  } catch {
-    // no-op — fall through to empty list
+    const records = await fetchRegistryRecords("cached")
+    return records.map((record) => ({
+      subdomain: record.subdomain,
+      owner: record.owner,
+      records: record.records,
+      features: record.features ?? null,
+    }))
+  } catch (error) {
+    // The last resort has failed too. An empty list renders as "no domains"
+    // rather than an error page, which is the same thing this path did when
+    // the listing call came back non-OK.
+    console.error("[domains] could not read the registry from GitHub", error)
+    return []
   }
-
-  if (names.length === 0) return []
-
-  const results = await Promise.allSettled(
-    names.map(async (subdomain): Promise<RegistrySubdomain | null> => {
-      const res = await fetch(
-        `https://raw.githubusercontent.com/${DOMAINS_REPO}/main/subdomains/${subdomain}.json`,
-        { next: { revalidate: REVALIDATE_SECONDS } }
-      )
-      if (!res.ok) return null
-      const data = (await res.json()) as {
-        owner: { github: string; id?: number; email?: string }
-        records: Record<string, unknown>
-        features?: Record<string, unknown> | null
-        destroy?: boolean
-      }
-      if (data.destroy) return null
-      return {
-        subdomain,
-        owner: data.owner,
-        records: data.records,
-        features: data.features ?? null,
-      }
-    })
-  )
-
-  return results
-    .filter(
-      (r): r is PromiseFulfilledResult<RegistrySubdomain> =>
-        r.status === "fulfilled" && r.value !== null
-    )
-    .map((r) => r.value)
-    .sort((a, b) => a.subdomain.localeCompare(b.subdomain))
 }
 
 /** The signed-in developer, as ownership is matched against a record. */
