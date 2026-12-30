@@ -30,6 +30,9 @@
     ],
     "patchedDependencies": {
       "fumadocs-ui@16.9.1": "patches/fumadocs-ui@16.9.1.patch"
+    },
+    "overrides": {
+      "@esbuild-kit/core-utils>esbuild": "^0.25.0"
     }
   }
 }

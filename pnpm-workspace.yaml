@@ -5,7 +5,7 @@ packages:
 
 catalog:
   # core
-  zod: ^4.4.3
+  zod: ^4.6.6
   typescript: ^6.0.3
   # linting / testing
   eslint: ^9.39.2
@@ -29,7 +29,8 @@ catalog:
   "@flags-sdk/vercel": ^1.4.6
   # cli utilities
   dotenv: ^17.4.2
-  # pinned: figlet 1.11.1 ships a broken CJS build (fileURLToPath(undefined) crash on require)
-  figlet: 1.11.0
+  # pinned: figlet 1.11.1 ships a broken CJS build (fileURLToPath(undefined) crash on require).
+  # 1.11.3 loads fine through require() and fixes GHSA-62ch-8vmq-8xm7.
+  figlet: 1.11.3
   "@types/figlet": ^1.7.0
   picocolors: ^1.1.1

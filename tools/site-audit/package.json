@@ -17,17 +17,17 @@
     "@is-pinoy-dev/schemas": "workspace:*",
     "@is-pinoy-dev/ui": "workspace:*",
     "lucide-react": "catalog:",
-    "@react-router/node": "7.18.1",
-    "@react-router/serve": "7.18.1",
+    "@react-router/node": "7.18.5",
+    "@react-router/serve": "7.18.5",
     "isbot": "^5.1.36",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-router": "7.18.2"
+    "react-router": "7.18.5"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260527.1",
-    "@react-router/cloudflare": "7.18.1",
-    "@react-router/dev": "7.18.1",
+    "@react-router/cloudflare": "7.18.5",
+    "@react-router/dev": "7.18.5",
     "@tailwindcss/vite": "^4.3.0",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
@@ -37,8 +37,8 @@
     "eslint": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.1.1",
+    "vite": "^8.2.5",
     "vitest": "catalog:",
-    "wrangler": "^4.95.0"
+    "wrangler": "^4.173.0"
   }
 }
