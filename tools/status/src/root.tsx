@@ -62,6 +62,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#fdfcfa" />
+        {/* Hidden while the scheduled checks are paused. Remove this when they
+            return, and link the site from the web app's menu and footer. It
+            sits here because a route's own `meta` replaces the root's. */}
+        <meta name="robots" content="noindex" />
         <Meta />
         <Links />
       </head>
