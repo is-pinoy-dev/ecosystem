@@ -1,6 +1,6 @@
 {
   "name": "@is-pinoy-dev/cli",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "Command-line tool for is-pinoy.dev, the free subdomain service for Filipino developers. Validates subdomain files and syncs DNS records to Cloudflare.",
   "keywords": [
     "is-pinoy.dev",

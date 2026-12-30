@@ -1,5 +1,11 @@
 # @is-pinoy-dev/schemas
 
+## 1.6.2
+
+### Patch Changes
+
+- 6708627: Add a description, keywords, homepage, repository and issue tracker to each package, so its npm page says what it does and links back to the project.
+
 ## 1.6.1
 
 ### Patch Changes

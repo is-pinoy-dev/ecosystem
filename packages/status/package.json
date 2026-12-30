@@ -1,6 +1,6 @@
 {
   "name": "@is-pinoy-dev/status",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Shared TypeScript types for the status of is-pinoy.dev subdomains.",
   "keywords": [
     "is-pinoy.dev",

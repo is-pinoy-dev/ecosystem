@@ -1,6 +1,6 @@
 {
   "name": "@is-pinoy-dev/schemas",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Zod schemas, TypeScript types and JSON Schema for is-pinoy.dev subdomain files.",
   "keywords": [
     "is-pinoy.dev",

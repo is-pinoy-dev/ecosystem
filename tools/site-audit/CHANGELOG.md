@@ -1,5 +1,12 @@
 # site-audit
 
+## 0.3.3
+
+### Patch Changes
+
+- Updated dependencies [6708627]
+  - @is-pinoy-dev/schemas@1.6.2
+
 ## 0.3.2
 
 ### Patch Changes
