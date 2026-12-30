@@ -1,5 +1,13 @@
 # @is-pinoy-dev/validate
 
+## 1.3.2
+
+### Patch Changes
+
+- 6708627: Add a description, keywords, homepage, repository and issue tracker to each package, so its npm page says what it does and links back to the project.
+- Updated dependencies [6708627]
+  - @is-pinoy-dev/schemas@1.6.2
+
 ## 1.3.1
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # portfolio
 
+## 0.1.3
+
+### Patch Changes
+
+- 6708627: Link the is-pinoy.dev credit in the designer templates that already show it. It was plain text there, while the other templates' shared footer has always linked it.
+- Updated dependencies [6708627]
+  - @is-pinoy-dev/validate@1.3.2
+  - @is-pinoy-dev/schemas@1.6.2
+
 ## 0.1.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @is-pinoy-dev/status
 
+## 0.2.1
+
+### Patch Changes
+
+- 6708627: Add a description, keywords, homepage, repository and issue tracker to each package, so its npm page says what it does and links back to the project.
+
 ## 0.2.0
 
 ### Minor Changes

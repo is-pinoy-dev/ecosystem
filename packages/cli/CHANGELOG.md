@@ -1,5 +1,11 @@
 # @is-pinoy-dev/cli
 
+## 0.10.1
+
+### Patch Changes
+
+- 6708627: Add a description, keywords, homepage, repository and issue tracker to each package, so its npm page says what it does and links back to the project.
+
 ## 0.10.0
 
 ### Minor Changes

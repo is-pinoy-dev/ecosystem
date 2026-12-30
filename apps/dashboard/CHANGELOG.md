@@ -1,5 +1,13 @@
 # dashboard
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [6708627]
+  - @is-pinoy-dev/validate@1.3.2
+  - @is-pinoy-dev/schemas@1.6.2
+
 ## 0.1.0
 
 ### Minor Changes
