@@ -59,12 +59,27 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function Page() {
-  // The header resolves its own flags in the root layout; this reads them for the
-  // two sections below, which are gated by the same `claims` flag as the nav
-  // entries pointing at them.
+/**
+ * Both sections lead to the dashboard's claim flow, which is behind the same
+ * `claims` flag as the nav entries pointing at them — while it is off there is
+ * nothing to send people to.
+ *
+ * A component of its own because reading a flag needs the request: behind
+ * Suspense, it leaves the rest of the page free to be served from cache.
+ */
+async function ClaimSections() {
   const flags = await resolveFlagSet()
+  if (!flags.claims) return null
 
+  return (
+    <>
+      <PortfolioFeature />
+      <ThemeMarketplace />
+    </>
+  )
+}
+
+export default function Page() {
   return (
     <main className="min-h-screen">
       <SiteJsonLd />
@@ -83,14 +98,9 @@ export default async function Page() {
         <RecentlyClaimed />
       </Suspense>
       <HowClaimingWorks />
-      {/* Both sections lead to the dashboard's claim flow, which is behind
-            the same flag — while it is off there is nothing to send people to. */}
-      {flags.claims ? (
-        <>
-          <PortfolioFeature />
-          <ThemeMarketplace />
-        </>
-      ) : null}
+      <Suspense fallback={null}>
+        <ClaimSections />
+      </Suspense>
 
       <section
         className="border-b border-border bg-surface-subtle py-12 sm:py-14 lg:py-20"

@@ -31,9 +31,8 @@ export const metadata: Metadata = {
   },
 }
 
-// This page is static MDX and declares no rendering mode of its own: the root
-// layout's shared header is the only thing here that reads the request, and it
-// declares `force-dynamic` for every route beneath it.
+// Static MDX, served from cache. The root layout's header menu is the only part
+// that reads the request.
 export default function TosLayout({ children }: { children: React.ReactNode }) {
   return (
     <DocLayout title="Terms of Service" effectiveDate="August 20, 2026">

@@ -42,6 +42,11 @@ components/, hooks/, lib/
 - Feature flags via `flags` / `@flags-sdk/vercel` — see `lib/flags*` for how
   flags gate features; flags are managed in the Vercel dashboard, not in this
   repo.
+- Pages are prerendered and served from cache (`cacheComponents` in
+  `next.config.mjs`), and the build fails on anything that would stop that.
+  Reading the request (flags, `searchParams`, cookies) goes in a component
+  behind `<Suspense>`; the clock is read with `cachedNow()`; data loaders use
+  `"use cache"` with a `cacheLife`.
 - Uses MDX (`@next/mdx`) for the two legal pages only — don't reach for MDX
   elsewhere in this app without a reason.
 - Follow the root CLAUDE.md component/styling priority order: `@is-pinoy-dev/ui`

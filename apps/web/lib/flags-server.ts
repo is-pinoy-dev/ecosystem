@@ -2,6 +2,7 @@ import "server-only"
 
 import { vercelAdapter } from "@flags-sdk/vercel"
 import { flag } from "flags/next"
+import { connection } from "next/server"
 import { FLAG_IDS, FLAGS, type FlagId, type FlagSet } from "./flags"
 
 // Resolves the registry in lib/flags.ts against Vercel Flags. Every decision —
@@ -80,6 +81,12 @@ export const claimsEnabled = () => isFlagOn("claims")
  * booleans.
  */
 export async function resolveFlagSet(): Promise<FlagSet> {
+  // Flags read the request (the Vercel Toolbar overrides them with a cookie), so
+  // they can never be prerendered. Saying so here, outside the `catch` in
+  // `isFlagOn`, matters: Next.js stops a prerender by rejecting the read, and
+  // that `catch` would take it for a failure and bake "off" into the page.
+  await connection()
+
   const entries = await Promise.all(
     FLAG_IDS.map(async (id) => [id, await isFlagOn(id)] as const)
   )

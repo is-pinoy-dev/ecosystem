@@ -10,6 +10,7 @@ const getScreenshotManifest = vi.fn()
 const getCapturedSubdomains = vi.fn()
 const getShowcaseVisits = vi.fn()
 
+vi.mock("next/cache", () => ({ cacheLife: () => {} }))
 vi.mock("@/lib/subdomains", () => ({ getRegisteredSubdomains }))
 vi.mock("@/lib/screenshot-manifest", () => ({ getScreenshotManifest }))
 vi.mock("@/lib/captured-subdomains", () => ({ getCapturedSubdomains }))
