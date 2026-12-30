@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+vi.mock("next/cache", () => ({ cacheLife: () => {} }))
 vi.mock("@/lib/hidden-sites", () => ({
   isHiddenSite: (subdomain: string) => subdomain === "bravo",
 }))

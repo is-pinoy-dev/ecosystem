@@ -11,9 +11,8 @@ import { getRegisteredSubdomains } from "@/lib/subdomains"
 //
 // Freshness — the badge is guaranteed to update well within a day at every layer:
 //   - underlying GitHub fetches: revalidate 3600s (1h)
-//   - this route (ISR):          revalidate 3600s (1h)
+//   - this route:                prerendered, refreshed with those fetches (1h)
 //   - CDN / shields cache:        s-maxage 3600s + cacheSeconds 3600 (1h)
-export const revalidate = 3600
 
 const CACHE_SECONDS = 3600
 
