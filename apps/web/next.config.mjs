@@ -23,6 +23,10 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Pages are built ahead of time and served from the edge; only what sits behind
+  // a Suspense boundary and reads the request (the flags, `?sort=`) runs per visit.
+  cacheComponents: true,
+  partialPrefetching: true,
   transpilePackages: ["@is-pinoy-dev/ui"],
   pageExtensions: ["js", "jsx", "ts", "tsx", "md", "mdx"],
   env: {

@@ -5,6 +5,7 @@ import { Button } from "@is-pinoy-dev/ui/components/button"
 import { Skeleton } from "@is-pinoy-dev/ui/components/skeleton"
 import { ProgressLink } from "@/components/progress-link"
 import { ShowcaseCardImage } from "@/components/showcase-card-image"
+import { cachedNow } from "@/lib/cached-now"
 import {
   getRegisteredSubdomains,
   type RegisteredSubdomain,
@@ -655,7 +656,7 @@ export async function ShowcaseHighlights() {
   const highlights = weeklyHighlights(
     entries,
     await captured(entries),
-    new Date()
+    await cachedNow()
   )
 
   if (highlights.length === 0) {

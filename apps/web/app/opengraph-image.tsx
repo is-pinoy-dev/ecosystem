@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
+import { cacheLife } from "next/cache"
 import { ImageResponse } from "next/og"
 import sharp from "sharp"
 import { getRegisteredSubdomains } from "@/lib/subdomains"
 
-export const runtime = "nodejs"
 export const alt = "is-pinoy.dev — The home of Filipino developers."
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/jpeg"
@@ -19,18 +19,24 @@ function formatCount(count: number | null): string {
 }
 
 export default async function OgImage() {
-  const [backgroundData, geistSemiBold, subdomainCount] = await Promise.all([
+  const subdomains = await getRegisteredSubdomains()
+  const jpeg = await drawImage(formatCount(subdomains.length || null))
+
+  return new Response(jpeg, { headers: { "Content-Type": contentType } })
+}
+
+/** Cached per label, so the image is only drawn again when the count moves. */
+async function drawImage(countLabel: string): Promise<Uint8Array<ArrayBuffer>> {
+  "use cache"
+  cacheLife("max")
+
+  const [backgroundData, geistSemiBold] = await Promise.all([
     readFile(
       join(process.cwd(), "public", "og-landing-background.jpg"),
       "base64"
     ),
     readFile(join(process.cwd(), "assets", "fonts", "Geist-SemiBold.ttf")),
-    getRegisteredSubdomains()
-      .then((subdomains) => subdomains.length || null)
-      .catch(() => null),
   ])
-
-  const countLabel = formatCount(subdomainCount)
 
   const png = new ImageResponse(
     <div
@@ -94,7 +100,5 @@ export default async function OgImage() {
     .jpeg({ quality: 88, chromaSubsampling: "4:4:4" })
     .toBuffer()
 
-  return new Response(new Uint8Array(jpeg), {
-    headers: { "Content-Type": contentType },
-  })
+  return new Uint8Array(jpeg)
 }

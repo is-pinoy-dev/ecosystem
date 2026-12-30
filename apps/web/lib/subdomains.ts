@@ -8,9 +8,14 @@
 //
 // Entries are returned sorted newest-first by createdOn so both the landing-page
 // marquee and the showcase grid can render them in chronological order from a
-// single fetch. Results are cached via Next's `revalidate` so the N+1 GitHub
-// calls only run once per revalidation window.
+// single fetch. Results are cached twice, for different reasons:
+//   - `revalidate` on each GitHub call outlives deployments, so the N+1 calls
+//     only run once per window.
+//   - `use cache` on the loaders covers the calls that fail, which `revalidate`
+//     never stores. Pages are prerendered from this data, and without it a
+//     GitHub outage or a spent rate limit would fail the build.
 
+import { cacheLife } from "next/cache"
 import { isHiddenSite } from "@/lib/hidden-sites"
 
 const DOMAINS_REPO = "is-pinoy-dev/domains"
@@ -117,6 +122,22 @@ async function fetchTimestamps(
  * page marquee and the showcase grid.
  */
 export async function getRegisteredSubdomains(): Promise<RegisteredSubdomain[]> {
+  "use cache"
+  const entries = await loadRegisteredSubdomains()
+  if (entries.length === 0) {
+    cacheLife("minutes")
+  } else if (entries.some((entry) => entry.createdOn === null)) {
+    // Every file has a first commit, so a missing date is a call GitHub refused.
+    // The list is still worth showing, only out of order: retry it soon, but let
+    // pages keep serving it for as long as they would a complete one.
+    cacheLife({ stale: 300, revalidate: 300, expire: 86400 })
+  } else {
+    cacheLife("hours")
+  }
+  return entries
+}
+
+async function loadRegisteredSubdomains(): Promise<RegisteredSubdomain[]> {
   let names: string[] = []
   try {
     const res = await fetch(
@@ -181,6 +202,16 @@ export async function getRegisteredSubdomains(): Promise<RegisteredSubdomain[]> 
  * leaves out sites that do not load, since each profile links to one.
  */
 export async function getRegisteredSubdomainProfiles(
+  limit: number,
+): Promise<RegisteredSubdomainProfile[]> {
+  "use cache"
+  const profiles = await loadRegisteredSubdomainProfiles(limit)
+  if (profiles.length > 0) cacheLife("hours")
+  else cacheLife("minutes")
+  return profiles
+}
+
+async function loadRegisteredSubdomainProfiles(
   limit: number,
 ): Promise<RegisteredSubdomainProfile[]> {
   try {

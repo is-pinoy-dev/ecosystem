@@ -94,12 +94,6 @@ export const metadata: Metadata = {
   },
 }
 
-// The header reads feature flags, which needs the request, and the header is now
-// on every page. Declared here rather than discovered mid-render so the build says
-// so plainly instead of logging a DYNAMIC_SERVER_USAGE bail-out per route — and
-// declared once here rather than repeated on every page beneath it.
-export const dynamic = "force-dynamic"
-
 /**
  * The header and footer live here rather than in each page, which is what makes
  * navigation feel like navigation: a root layout is not re-rendered on a client
@@ -107,8 +101,9 @@ export const dynamic = "force-dynamic"
  * no page has to `await` feature flags before it can render its own shell.
  *
  * `SiteHeader` is the one part that reads the request, so it sits behind its own
- * Suspense boundary — the document, the page, and everything below the header
- * all flush without waiting on the flags service.
+ * Suspense boundary — the document, the page, and everything below the header are
+ * prerendered (see `cacheComponents` in next.config.mjs) and only the menu is
+ * filled in per request.
  */
 export default function RootLayout({
   children,

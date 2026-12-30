@@ -1,5 +1,7 @@
 import "server-only"
 
+import { cacheLife } from "next/cache"
+
 // Which portfolios there is a real capture of, read from the og Worker.
 //
 // The showcase's card images already resolve captures through that Worker's own
@@ -19,6 +21,12 @@ const DEFAULT_ORIGIN = "https://is-pinoy.dev"
  * the caller owes the visitor different pages for the two.
  */
 export async function getCapturedSubdomains(): Promise<Set<string> | null> {
+  "use cache"
+  // Failed answers are kept too, so that prerendering a page never depends on the
+  // Worker being up. `expire` is long because it is the whole page's: past it, a
+  // visitor waits for a fresh render instead of getting the last one.
+  cacheLife({ stale: 300, revalidate: 300, expire: 86400 })
+
   const origin = (process.env.OG_WORKER_ORIGIN ?? DEFAULT_ORIGIN).replace(
     /\/+$/,
     ""
