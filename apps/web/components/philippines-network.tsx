@@ -1,41 +1,41 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react"
 import { ArrowUpRight } from "lucide-react"
 import { cn } from "@is-pinoy-dev/ui/lib/utils"
 import {
   NETWORK_LOCATIONS,
   type CommunityProfile,
 } from "@/lib/community-profiles"
-import { PHILIPPINES_MAP_POINTS } from "@/lib/philippines-map-points"
+import { chooseSide, type Side } from "@/lib/relief/flag"
+import { toScene } from "@/lib/relief/geometry"
+import { readPalette } from "@/lib/relief/palette"
+import type { ReliefScene } from "@/lib/relief/scene"
+import type { CoastPath } from "@/lib/relief/coast-path"
 
-const SEQUENCE_INTERVAL = 6200
-const MAP_X_OFFSET = 40
-const MAP_CENTER = { x: 200, y: 250 }
-const CAMERA_FOCUS = { x: 150, y: 260 }
-const MAP_SKEW_DEGREES = -15
-const MAP_Y_SCALE = 0.86
+/** How long a flag flies, and how long it takes to close. */
+const FLAG_HOLD = 4600
+const FLAG_EXIT = 260
+
+/** How far the pole pokes out above its flag. */
+const POLE_CAP = 6
+/** Overlapping the pole by a hair leaves no gap as the two move together. */
+const SEAM = 1
 
 const AREA_COUNT = NETWORK_LOCATIONS.length
 
-const AREA_DETAILS = [
-  {
-    label: "North Luzon",
-    cameraScale: 1.34,
-  },
-  {
-    label: "Metro Manila",
-    cameraScale: 1.44,
-  },
-  {
-    label: "Central Visayas",
-    cameraScale: 1.39,
-  },
-  {
-    label: "South Mindanao",
-    cameraScale: 1.33,
-  },
-] as const
+const RELIEF_PLACES = NETWORK_LOCATIONS.map(({ lon, lat, lean }) => ({
+  ...toScene(lon, lat),
+  ...lean,
+}))
 
 function greatestCommonDivisor(a: number, b: number): number {
   return b === 0 ? a : greatestCommonDivisor(b, a % b)
@@ -55,103 +55,162 @@ function countSequenceSteps(profileCount: number): number {
   )
 }
 
-function DeveloperCard({
-  profile,
-  onInteractingChange,
-}: {
-  profile: CommunityProfile
-  onInteractingChange: (interacting: boolean) => void
-}) {
-  return (
-    <div
-      className="network-card-shell absolute z-30"
-      onMouseEnter={() => onInteractingChange(true)}
-      onMouseLeave={() => onInteractingChange(false)}
-      onFocusCapture={() => onInteractingChange(true)}
-      onBlurCapture={() => onInteractingChange(false)}
-    >
-      <a
-        href={profile.profileUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="network-card group flex min-h-[68px] items-center gap-3 bg-card/95 p-3 text-foreground no-underline backdrop-blur-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        aria-label={`Visit ${profile.subdomain} by ${profile.github}`}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={profile.avatarUrl}
-          alt=""
-          aria-hidden="true"
-          width="44"
-          height="44"
-          loading="lazy"
-          className="size-11 shrink-0 bg-secondary object-cover"
-        />
-        <span className="min-w-0 flex-1">
-          <strong
-            className="block truncate text-sm leading-tight font-semibold tracking-[-0.01em]"
-            title={profile.subdomain}
-          >
-            {profile.subdomain}
-          </strong>
-          <span className="mt-1.5 block truncate font-mono text-[10px] text-muted-foreground">
-            @{profile.github}
-          </span>
-        </span>
-        <ArrowUpRight
-          className="size-4 shrink-0 text-accent transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          aria-hidden="true"
-        />
-      </a>
-    </div>
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
+
+function useReducedMotion() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const media = window.matchMedia(REDUCED_MOTION)
+      media.addEventListener("change", onChange)
+      return () => media.removeEventListener("change", onChange)
+    },
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false
   )
 }
 
-function AreaSummaryCard({
-  onInteractingChange,
+/** The country in the scene's opening position: flat, ruled, seen from above. */
+function FlatMap({ coast, hidden }: { coast: CoastPath; hidden: boolean }) {
+  const id = useId()
+  return (
+    <svg
+      viewBox={coast.viewBox}
+      className={cn(
+        "absolute inset-0 size-full overflow-visible text-foreground",
+        hidden && "invisible transition-[visibility] delay-300"
+      )}
+      aria-hidden="true"
+    >
+      <defs>
+        <path id={`${id}-coast`} d={coast.d} />
+        <pattern
+          id={`${id}-lines`}
+          width="12"
+          height="12"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M0 6h12"
+            className="stroke-current stroke-[2.2] @min-[400px]:stroke-[1.4] dark:stroke-[5.8] dark:@min-[400px]:stroke-[3.9]"
+          />
+        </pattern>
+      </defs>
+      <use href={`#${id}-coast`} className="fill-card" />
+      <use
+        href={`#${id}-coast`}
+        fill={`url(#${id}-lines)`}
+        className="stroke-current stroke-1 [vector-effect:non-scaling-stroke]"
+      />
+    </svg>
+  )
+}
+
+/** A flag's cloth: the portrait against the pole, the name flying out from it. */
+function Flag({
+  side,
+  portrait,
+  children,
+  ...link
 }: {
-  onInteractingChange: (interacting: boolean) => void
+  side: Side
+  portrait?: ReactNode
+  children: ReactNode
+} & React.ComponentProps<"a">) {
+  return (
+    <a
+      {...link}
+      className={cn(
+        "group flex border border-foreground/45 bg-card text-card-foreground no-underline transition-colors duration-150 outline-none hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+        side === "left" && "flex-row-reverse text-right"
+      )}
+    >
+      {portrait}
+      <span className="flex min-w-0 flex-1 flex-col justify-center px-2 font-mono @min-[400px]:px-3">
+        {children}
+      </span>
+    </a>
+  )
+}
+
+function DeveloperFlag({
+  profile,
+  side,
+}: {
+  profile: CommunityProfile
+  side: Side
 }) {
   return (
-    <div
-      className="network-card-shell absolute z-30"
-      onMouseEnter={() => onInteractingChange(true)}
-      onMouseLeave={() => onInteractingChange(false)}
-      onFocusCapture={() => onInteractingChange(true)}
-      onBlurCapture={() => onInteractingChange(false)}
+    <Flag
+      side={side}
+      href={profile.profileUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Visit ${profile.subdomain} by ${profile.github}`}
+      title={profile.subdomain}
+      portrait={
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={profile.avatarUrl}
+          alt=""
+          width="72"
+          height="72"
+          className="size-12 shrink-0 bg-secondary object-cover @min-[400px]:size-[72px]"
+        />
+      }
     >
-      <a
-        href="/showcase"
-        className="network-card group flex min-h-[68px] items-center gap-3 bg-card/95 p-3 text-foreground no-underline backdrop-blur-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        <span className="min-w-0 flex-1">
-          <strong className="block truncate text-sm leading-tight font-semibold tracking-[-0.01em]">
-            Explore community
-          </strong>
-          <span className="mt-1 block text-[10px] text-muted-foreground">
-            Meet Filipino developers
-          </span>
-        </span>
+      <strong className="truncate text-[13px] leading-[18px] font-semibold @min-[400px]:text-[15px] @min-[400px]:leading-5">
+        {profile.id}
+      </strong>
+      <span className="text-xs leading-4 text-muted-foreground @min-[400px]:text-[13px] @min-[400px]:leading-[18px]">
+        .is-pinoy.dev
         <ArrowUpRight
-          className="size-4 shrink-0 text-accent transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          className="ml-1 hidden size-3.5 text-accent transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 @min-[400px]:inline"
           aria-hidden="true"
         />
-      </a>
-    </div>
+      </span>
+      <span className="mt-1 hidden truncate text-xs leading-4 text-muted-foreground @min-[400px]:block">
+        @{profile.github}
+      </span>
+    </Flag>
+  )
+}
+
+function CommunityFlag({ side }: { side: Side }) {
+  return (
+    <Flag side={side} href="/showcase">
+      <span className="py-2 font-sans @min-[400px]:py-3.5">
+        <strong className="block text-sm leading-5 font-semibold">
+          Explore community
+        </strong>
+        <span className="block text-xs leading-4 text-muted-foreground">
+          Meet Filipino developers
+        </span>
+      </span>
+    </Flag>
   )
 }
 
 export function PhilippinesNetwork({
   profiles,
+  coast,
 }: {
   profiles: CommunityProfile[]
+  /** The country in outline: what shows before the model, or instead of it. */
+  coast: CoastPath
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const flagRef = useRef<HTMLDivElement>(null)
+  const sceneRef = useRef<ReliefScene | null>(null)
+  const preferredSide = useRef<Side>("right")
+
   const [step, setStep] = useState(0)
+  const [view, setView] = useState<"outline" | "relief" | "flat">("outline")
+  const [flag, setFlag] = useState<"furled" | "flying" | "closing">("furled")
+  const [side, setSide] = useState<Side>("right")
   const [isVisible, setIsVisible] = useState(true)
-  const [reduceMotion, setReduceMotion] = useState(false)
-  const [hasEntered, setHasEntered] = useState(false)
   const [isInteracting, setIsInteracting] = useState(false)
+  const reduceMotion = useReducedMotion()
 
   const sequenceSteps = useMemo(
     () => countSequenceSteps(profiles.length),
@@ -161,28 +220,10 @@ export function PhilippinesNetwork({
   // The whole rotation is derived from `step`, so a given step always yields the
   // same area and the same profile: the card walks the roster in order instead
   // of stalling on a subset while the rest never get a turn.
-  const activeAreaIndex = step % AREA_COUNT
-  const activeArea = AREA_DETAILS[activeAreaIndex]!
-  const activeLocation = NETWORK_LOCATIONS[activeAreaIndex]!
-  const activeProfile =
+  const areaIndex = step % AREA_COUNT
+  const area = NETWORK_LOCATIONS[areaIndex]!
+  const profile =
     profiles.length === 0 ? undefined : profiles[step % profiles.length]
-  const isPaused = isInteracting || !isVisible
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const update = () => setReduceMotion(media.matches)
-    update()
-    media.addEventListener("change", update)
-    return () => media.removeEventListener("change", update)
-  }, [])
-
-  useEffect(() => {
-    const timer = window.setTimeout(
-      () => setHasEntered(true),
-      reduceMotion ? 0 : 520
-    )
-    return () => window.clearTimeout(timer)
-  }, [reduceMotion])
 
   useEffect(() => {
     const root = rootRef.current
@@ -195,120 +236,253 @@ export function PhilippinesNetwork({
     return () => observer.disconnect()
   }, [])
 
+  // The model: loaded once the map is near the screen and the page is idle, and
+  // rebuilt only if the visitor changes their motion preference.
   useEffect(() => {
-    if (reduceMotion || isPaused) return
-    const timer = window.setInterval(() => {
-      setStep((current) => (current + 1) % sequenceSteps)
-    }, SEQUENCE_INTERVAL)
-    return () => window.clearInterval(timer)
-  }, [isPaused, reduceMotion, sequenceSteps])
+    const root = rootRef.current
+    const stage = stageRef.current
+    if (!root || !stage) return
 
-  const locationX = activeLocation.coordinates.x + MAP_X_OFFSET
-  const locationY = activeLocation.coordinates.y
-  const skewRadians = (MAP_SKEW_DEGREES * Math.PI) / 180
-  const perspectiveY = MAP_CENTER.y + MAP_Y_SCALE * (locationY - MAP_CENTER.y)
-  const perspectiveX =
-    MAP_CENTER.x +
-    (locationX - MAP_CENTER.x) +
-    Math.tan(skewRadians) * (perspectiveY - MAP_CENTER.y)
-  const projectedX =
-    MAP_CENTER.x + activeArea.cameraScale * (perspectiveX - MAP_CENTER.x)
-  const projectedY =
-    MAP_CENTER.y + activeArea.cameraScale * (perspectiveY - MAP_CENTER.y)
-  const cameraX = CAMERA_FOCUS.x - projectedX
-  const cameraY = CAMERA_FOCUS.y - projectedY
-  const cameraStyle = {
-    transform: `translate(${cameraX}px, ${cameraY}px) scale(${activeArea.cameraScale})`,
-  } satisfies CSSProperties
+    const cleanup: (() => void)[] = []
+    let isCurrent = true
+    const canvas = document.createElement("canvas")
+    canvas.className = "absolute max-w-none"
+    stage.replaceChildren(canvas)
+
+    const giveUp = () => {
+      if (isCurrent) setView("flat")
+    }
+    canvas.addEventListener("webglcontextlost", giveUp)
+    cleanup.push(() => canvas.removeEventListener("webglcontextlost", giveUp))
+
+    const build = async () => {
+      const { createReliefScene } = await import("@/lib/relief/scene")
+      if (!isCurrent) return
+
+      const inset = { left: 0, top: 0 }
+      let flagMiddle = 0
+
+      const scene = await createReliefScene(canvas, {
+        places: RELIEF_PLACES,
+        palette: readPalette(root),
+        still: reduceMotion,
+        onArrive: ({ left, right }) => {
+          const origin = canvas.getBoundingClientRect().left
+          setSide(
+            chooseSide(
+              preferredSide.current,
+              flagRef.current?.offsetWidth ?? 0,
+              { left: origin + left, right: origin + right },
+              document.documentElement.clientWidth
+            )
+          )
+          setFlag((current) => (current === "furled" ? "flying" : current))
+        },
+        onTip: (tip) => {
+          // The pole leans a little in perspective and the flag does not, so
+          // they meet halfway down it.
+          const x = tip.lean * flagMiddle - inset.left
+          // Set on the flag alone: anywhere higher, and every frame would have
+          // the browser restyle the whole map.
+          const style = flagRef.current?.style
+          if (!style) return
+          style.setProperty("--pole-left", `${tip.left + x + SEAM}px`)
+          style.setProperty("--pole-right", `${tip.right + x - SEAM}px`)
+          style.setProperty("--pole-top", `${tip.y - inset.top + POLE_CAP}px`)
+        },
+      })
+      if (!scene) return giveUp()
+      if (!isCurrent) return scene.dispose()
+      cleanup.push(() => scene.dispose())
+
+      // The canvas reaches past the map on every side, so shadows and a turning
+      // coastline are never cut off, but not past the edge of the page.
+      let size = ""
+      const fit = () => {
+        const box = root.getBoundingClientRect()
+        const pageWidth = document.documentElement.clientWidth
+        const left = Math.round(Math.min(box.left, box.width * 0.5))
+        const right = Math.round(
+          Math.min(pageWidth - box.right, box.width * 0.3)
+        )
+        const above = Math.round(box.height * 0.12)
+        const width = box.width + left + right
+        const height = box.height + above * 2
+        if (size === (size = `${left} ${width} ${height}`)) return
+        Object.assign(inset, { left, top: above })
+        flagMiddle = POLE_CAP + (flagRef.current?.offsetHeight ?? 0) / 2
+        Object.assign(canvas.style, {
+          left: `${-left}px`,
+          top: `${-above}px`,
+          width: `${width}px`,
+          height: `${height}px`,
+        })
+        scene.resize(width, height, {
+          x: left,
+          y: above,
+          width: box.width,
+          height: box.height,
+          mast: box.width < 400 ? 84 : 116,
+        })
+      }
+      const resizing = new ResizeObserver(fit)
+      resizing.observe(root)
+      resizing.observe(document.documentElement)
+      cleanup.push(() => resizing.disconnect())
+
+      const theming = new MutationObserver(() =>
+        scene.setPalette(readPalette(root))
+      )
+      theming.observe(document.documentElement, {
+        attributeFilter: ["class"],
+      })
+      cleanup.push(() => theming.disconnect())
+
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        const lean = ({ clientX, clientY }: PointerEvent) =>
+          scene.lean(
+            (clientX / window.innerWidth) * 2 - 1,
+            (clientY / window.innerHeight) * 2 - 1
+          )
+        window.addEventListener("pointermove", lean, { passive: true })
+        cleanup.push(() => window.removeEventListener("pointermove", lean))
+      }
+
+      fit()
+      sceneRef.current = scene
+      setView("relief")
+    }
+
+    const begin = () =>
+      void build().catch((error: unknown) => {
+        giveUp()
+        reportError(error)
+      })
+    const beginWhenIdle = () => {
+      if ("requestIdleCallback" in window) {
+        const idle = window.requestIdleCallback(begin, { timeout: 1000 })
+        cleanup.push(() => window.cancelIdleCallback(idle))
+      } else {
+        const timer = setTimeout(begin, 200)
+        cleanup.push(() => clearTimeout(timer))
+      }
+    }
+    const approach = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        approach.disconnect()
+        beginWhenIdle()
+      },
+      { rootMargin: "200px" }
+    )
+    approach.observe(root)
+    cleanup.push(() => approach.disconnect())
+
+    return () => {
+      isCurrent = false
+      sceneRef.current = null
+      for (const undo of cleanup) undo()
+      setView("outline")
+      setFlag("furled")
+    }
+  }, [reduceMotion])
+
+  useEffect(() => {
+    preferredSide.current = NETWORK_LOCATIONS[areaIndex]!.flag
+    if (view !== "relief") return
+    sceneRef.current?.visit(areaIndex)
+  }, [view, areaIndex])
+
+  useEffect(() => {
+    const scene = sceneRef.current
+    if (view !== "relief" || !isVisible) return
+    scene?.start()
+    return () => scene?.stop()
+  }, [view, isVisible])
+
+  useEffect(() => {
+    sceneRef.current?.holdStill(isInteracting)
+  }, [view, isInteracting])
+
+  // Without a model there is no pole to wait for.
+  useEffect(() => {
+    if (view !== "flat" || flag !== "furled") return
+    const timer = setTimeout(() => setFlag("flying"), 300)
+    return () => clearTimeout(timer)
+  }, [view, flag])
+
+  useEffect(() => {
+    if (reduceMotion || !isVisible || isInteracting) return
+    if (flag === "flying") {
+      const timer = setTimeout(() => setFlag("closing"), FLAG_HOLD)
+      return () => clearTimeout(timer)
+    }
+    if (flag === "closing") {
+      const timer = setTimeout(() => {
+        setStep((current) => (current + 1) % sequenceSteps)
+        setFlag("furled")
+      }, FLAG_EXIT)
+      return () => clearTimeout(timer)
+    }
+  }, [flag, isInteracting, isVisible, reduceMotion, sequenceSteps])
 
   return (
     <div
       ref={rootRef}
-      className={cn(
-        "network-root relative mx-auto aspect-[4/5] w-full max-w-[500px] overflow-hidden bg-background",
-        isPaused && "network-paused"
-      )}
+      className="@container relative mx-auto aspect-[4/5] w-full max-w-[420px] md:max-w-[520px]"
     >
-      <svg
-        className="absolute inset-0 size-full"
-        viewBox="0 0 400 500"
+      <div
         role="img"
-        aria-label={`A three-dimensional dotted map of the Philippines, focused on ${activeArea.label}, with illustrative community network nodes.`}
+        aria-label={`A three-dimensional map of the Philippines drawn in fine lines, focused on ${area.label}, with illustrative community markers.`}
+        className="pointer-events-none"
       >
-        <g className="map-camera" style={cameraStyle} aria-hidden="true">
-          <g className="map-projection">
-            <g transform={`translate(${MAP_X_OFFSET} 0)`}>
-              <g className="map-depth-layer">
-                {PHILIPPINES_MAP_POINTS.map(([x, y], index) => (
-                  <circle
-                    key={`depth-${x}-${y}`}
-                    className="map-dot-depth"
-                    cx={x + 2.8}
-                    cy={y + 5.2}
-                    r={1.8 + (y / 500) * 0.65}
-                    style={{ "--dot-index": index } as CSSProperties}
-                  />
-                ))}
-              </g>
-
-              <g className="map-surface-layer">
-                {PHILIPPINES_MAP_POINTS.map(([x, y], index) => (
-                  <circle
-                    key={`${x}-${y}`}
-                    className="map-dot"
-                    cx={x}
-                    cy={y}
-                    r={1.55 + (y / 500) * 0.62}
-                    style={{ "--dot-index": index } as CSSProperties}
-                  />
-                ))}
-              </g>
-
-              <g className={cn("active-node", hasEntered && "is-active")}>
-                <circle
-                  className="node-pulse"
-                  cx={activeLocation.coordinates.x}
-                  cy={activeLocation.coordinates.y}
-                  r="10"
-                />
-                <circle
-                  className="node-shadow"
-                  cx={activeLocation.coordinates.x + 2}
-                  cy={activeLocation.coordinates.y + 4}
-                  r="5.5"
-                />
-                <circle
-                  className="node-ring"
-                  cx={activeLocation.coordinates.x}
-                  cy={activeLocation.coordinates.y}
-                  r="5.5"
-                />
-                <circle
-                  className="node-core"
-                  cx={activeLocation.coordinates.x}
-                  cy={activeLocation.coordinates.y}
-                  r="2.5"
-                />
-              </g>
-            </g>
-          </g>
-        </g>
-      </svg>
-
-      {hasEntered && activeProfile && (
-        <DeveloperCard
-          key={`${activeAreaIndex}-${activeProfile.id}`}
-          profile={activeProfile}
-          onInteractingChange={setIsInteracting}
+        <FlatMap coast={coast} hidden={view === "relief"} />
+        <div
+          ref={stageRef}
+          className={cn(
+            "transition-opacity duration-200",
+            view === "relief" ? "opacity-100" : "opacity-0"
+          )}
         />
-      )}
+      </div>
 
-      {hasEntered && !activeProfile && (
-        <AreaSummaryCard
-          key={`area-${activeAreaIndex}`}
-          onInteractingChange={setIsInteracting}
-        />
-      )}
+      <div
+        key={step}
+        ref={flagRef}
+        className={cn(
+          "absolute z-10 w-[160px] perspective-[720px] @min-[400px]:w-[236px]",
+          view !== "relief" && "inset-x-0 bottom-0 mx-auto",
+          view === "relief" && "top-0 left-0 will-change-transform",
+          view === "relief" &&
+            (side === "left"
+              ? "translate-x-[calc(var(--pole-left)-100%)] translate-y-(--pole-top)"
+              : "translate-x-(--pole-right) translate-y-(--pole-top)"),
+          flag === "furled" && "invisible"
+        )}
+        inert={flag !== "flying"}
+        onMouseEnter={() => setIsInteracting(true)}
+        onMouseLeave={() => setIsInteracting(false)}
+        onFocusCapture={() => setIsInteracting(true)}
+        onBlurCapture={() => setIsInteracting(false)}
+      >
+        <div
+          className={cn(
+            side === "left"
+              ? "origin-right [--shut:-90deg]"
+              : "origin-left [--shut:90deg]",
+            flag === "flying" &&
+              "animate-[flag-open_800ms_cubic-bezier(0.33,0.4,0.15,1)_both]",
+            flag === "closing" &&
+              "animate-[flag-close_240ms_cubic-bezier(0.6,0,0.9,0.4)_both]"
+          )}
+        >
+          {profile ? (
+            <DeveloperFlag profile={profile} side={side} />
+          ) : (
+            <CommunityFlag side={side} />
+          )}
+        </div>
+      </div>
     </div>
   )
 }
