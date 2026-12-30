@@ -25,7 +25,7 @@
     "drizzle-orm": "^0.45.2",
     "flags": "catalog:",
     "lucide-react": "catalog:",
-    "next": "16.2.11",
+    "next": "16.4.6",
     "next-auth": "5.0.0-beta.32",
     "next-themes": "catalog:",
     "react": "catalog:",
