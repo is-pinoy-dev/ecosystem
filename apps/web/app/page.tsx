@@ -10,6 +10,7 @@ import {
   SectionTitle,
 } from "@is-pinoy-dev/ui/components/section-header"
 import { HeroSection } from "@/components/hero-section"
+import { SiteJsonLd } from "@/components/site-json-ld"
 import { SubdomainChecker } from "@/components/subdomain-checker"
 import {
   RecentlyClaimed,
@@ -32,14 +33,14 @@ import { sharedOpenGraph } from "@/lib/metadata"
 export const metadata: Metadata = {
   title: "is-pinoy.dev — Free subdomains for Filipino developers.",
   description:
-    "Claim a free is-pinoy.dev subdomain for your portfolio, project, or profile. Community-run for Filipino developers.",
+    "Get a free is-pinoy.dev subdomain for your developer portfolio. Open source and run by volunteers, for Filipino developers.",
   alternates: { canonical: "/" },
   openGraph: {
     ...sharedOpenGraph,
     url: "/",
     title: "is-pinoy.dev — Free subdomains for Filipino developers.",
     description:
-      "Claim a free is-pinoy.dev subdomain for your portfolio, project, or profile. Community-run for Filipino developers.",
+      "Get a free is-pinoy.dev subdomain for your developer portfolio. Open source and run by volunteers, for Filipino developers.",
     images: [
       {
         url: "/opengraph-image",
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "is-pinoy.dev — Free subdomains for Filipino developers.",
     description:
-      "Claim a free is-pinoy.dev subdomain for your portfolio, project, or profile. Community-run for Filipino developers.",
+      "Get a free is-pinoy.dev subdomain for your developer portfolio. Open source and run by volunteers, for Filipino developers.",
     images: ["/opengraph-image"],
   },
 }
@@ -66,6 +67,7 @@ export default async function Page() {
 
   return (
     <main className="min-h-screen">
+      <SiteJsonLd />
       <HeroSection />
 
       <section

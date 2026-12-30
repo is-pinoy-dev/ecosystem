@@ -37,10 +37,13 @@ export async function HeroSection() {
             The home of <span className="text-accent">Filipino</span> developers
             <span className="text-primary">.</span>
           </h1>
-          <p className="mt-6 mb-0 max-w-[540px] text-base leading-[1.7] text-muted-foreground sm:text-lg">
-            Claim your own{" "}
-            <span className="font-mono text-foreground">name.is-pinoy.dev</span>{" "}
-            and be part of the growing Filipino developer network.
+          <p className="mt-6 mb-0 max-w-[540px] text-base leading-[1.7] text-pretty text-muted-foreground sm:text-lg">
+            Get a free subdomain,{" "}
+            <span className="font-mono whitespace-nowrap text-foreground">
+              name.is-pinoy.dev
+            </span>
+            , for your developer portfolio. Works with Vercel, GitHub Pages,
+            Netlify, and Cloudflare Pages.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">

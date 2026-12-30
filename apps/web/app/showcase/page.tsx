@@ -15,31 +15,31 @@ import {
 import { sharedOpenGraph } from "@/lib/metadata"
 
 export const metadata: Metadata = {
-  title: "Showcase",
+  title: "Filipino Developer Portfolios",
   description:
-    "Browse the community showcase of portfolios, experiments, and projects published with is-pinoy.dev subdomains.",
+    "Browse portfolios by Filipino developers, each on a free is-pinoy.dev subdomain. Find ideas for your own site, then add yours.",
   // Also covers the sorted views (`?sort=…`), which list the same sites.
   alternates: { canonical: "/showcase" },
   openGraph: {
     ...sharedOpenGraph,
     url: "/showcase",
-    title: "Showcase — Filipino developer projects on is-pinoy.dev",
+    title: "Filipino Developer Portfolios | is-pinoy.dev",
     description:
-      "Browse the community showcase of portfolios, experiments, and projects published with is-pinoy.dev subdomains.",
+      "Browse portfolios by Filipino developers, each on a free is-pinoy.dev subdomain. Find ideas for your own site, then add yours.",
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Community showcase for is-pinoy.dev subdomains",
+        alt: "is-pinoy.dev — The home of Filipino developers.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Showcase — Filipino developer projects on is-pinoy.dev",
+    title: "Filipino Developer Portfolios | is-pinoy.dev",
     description:
-      "Browse portfolios, experiments, and projects from the is-pinoy.dev community.",
+      "Browse portfolios by Filipino developers, each on a free is-pinoy.dev subdomain. Find ideas for your own site, then add yours.",
     images: ["/opengraph-image"],
   },
 }
@@ -62,10 +62,12 @@ export default function ShowcasePage({
           <SectionHeader className="mb-12">
             <SectionEyebrow>Showcase</SectionEyebrow>
             <SectionTitle asChild>
-              <h1>Work worth sharing</h1>
+              <h1>Filipino developer portfolios</h1>
             </SectionTitle>
             <SectionDescription>
-              Filipino developer portfolios and projects living on is-pinoy.dev.
+              Portfolios by Filipino developers, each on its own free
+              is-pinoy.dev subdomain. Browse them for ideas, see how others
+              present their work, then claim a name and add yours.
             </SectionDescription>
           </SectionHeader>
 
