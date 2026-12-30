@@ -1,11 +1,15 @@
 import type { Metadata } from "next"
 import { DocLayout } from "@/components/doc-layout"
+import { sharedOpenGraph } from "@/lib/metadata"
 
 export const metadata: Metadata = {
-  title: "Terms of Service | is-pinoy.dev",
+  title: "Terms of Service",
   description:
     "The rules for claiming and using free is-pinoy.dev subdomains responsibly.",
+  alternates: { canonical: "/tos" },
   openGraph: {
+    ...sharedOpenGraph,
+    url: "/tos",
     title: "Terms of Service | is-pinoy.dev",
     description:
       "Review the community rules for claiming and using free is-pinoy.dev subdomains responsibly.",

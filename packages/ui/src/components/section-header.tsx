@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Slot } from "radix-ui"
 
 import { cn } from "@is-pinoy-dev/ui/lib/utils"
 
@@ -25,9 +26,19 @@ function SectionEyebrow({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
-function SectionTitle({ className, ...props }: React.ComponentProps<"h2">) {
+/**
+ * An `h2` by default. On a page where this is the main heading, pass `asChild`
+ * with an `h1` so the page has one.
+ */
+function SectionTitle({
+  className,
+  asChild = false,
+  ...props
+}: React.ComponentProps<"h2"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "h2"
+
   return (
-    <h2
+    <Comp
       data-slot="section-title"
       className={cn(
         "m-0 max-w-[720px] text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl",

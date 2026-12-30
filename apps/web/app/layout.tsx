@@ -6,6 +6,7 @@ import { NavigationProgress } from "@/components/navigation-progress"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader, SiteHeaderSkeleton } from "@/components/site-header"
 import { ThemeProvider } from "@/components/theme-provider"
+import { sharedOpenGraph } from "@/lib/metadata"
 import { MaintenancePage } from "@is-pinoy-dev/ui/components/maintenance-page"
 import { isMaintenanceMode } from "@is-pinoy-dev/ui/lib/maintenance"
 
@@ -48,14 +49,10 @@ export const metadata: Metadata = {
   creator: "is-pinoy-dev",
   publisher: "is-pinoy-dev",
   category: "technology",
-  alternates: {
-    canonical: "https://is-pinoy.dev",
-  },
+  // No canonical here: every page below would inherit it and tell search engines
+  // it is a copy of the homepage. Each page declares its own.
   openGraph: {
-    type: "website",
-    locale: "en_PH",
-    url: "https://is-pinoy.dev",
-    siteName: "is-pinoy.dev",
+    ...sharedOpenGraph,
     title: "is-pinoy.dev — Free subdomains for Filipino developers.",
     description:
       "A community-run home for Pinoy developers to claim free is-pinoy.dev subdomains.",

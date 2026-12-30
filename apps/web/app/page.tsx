@@ -27,12 +27,16 @@ import {
   ShowcaseHighlightsSkeleton,
 } from "@/components/showcase-grid"
 import { resolveFlagSet } from "@/lib/flags-server"
+import { sharedOpenGraph } from "@/lib/metadata"
 
 export const metadata: Metadata = {
   title: "is-pinoy.dev — Free subdomains for Filipino developers.",
   description:
     "Claim a free is-pinoy.dev subdomain for your portfolio, project, or profile. Community-run for Filipino developers.",
+  alternates: { canonical: "/" },
   openGraph: {
+    ...sharedOpenGraph,
+    url: "/",
     title: "is-pinoy.dev — Free subdomains for Filipino developers.",
     description:
       "Claim a free is-pinoy.dev subdomain for your portfolio, project, or profile. Community-run for Filipino developers.",

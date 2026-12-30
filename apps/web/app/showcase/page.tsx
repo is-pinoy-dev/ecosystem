@@ -12,12 +12,17 @@ import {
   ShowcaseGridSkeleton,
   ShowcaseCTA,
 } from "@/components/showcase-grid"
+import { sharedOpenGraph } from "@/lib/metadata"
 
 export const metadata: Metadata = {
   title: "Showcase",
   description:
     "Browse the community showcase of portfolios, experiments, and projects published with is-pinoy.dev subdomains.",
+  // Also covers the sorted views (`?sort=…`), which list the same sites.
+  alternates: { canonical: "/showcase" },
   openGraph: {
+    ...sharedOpenGraph,
+    url: "/showcase",
     title: "Showcase — Filipino developer projects on is-pinoy.dev",
     description:
       "Browse the community showcase of portfolios, experiments, and projects published with is-pinoy.dev subdomains.",
@@ -56,7 +61,9 @@ export default function ShowcasePage({
         <Container>
           <SectionHeader className="mb-12">
             <SectionEyebrow>Showcase</SectionEyebrow>
-            <SectionTitle>Work worth sharing</SectionTitle>
+            <SectionTitle asChild>
+              <h1>Work worth sharing</h1>
+            </SectionTitle>
             <SectionDescription>
               Filipino developer portfolios and projects living on is-pinoy.dev.
             </SectionDescription>

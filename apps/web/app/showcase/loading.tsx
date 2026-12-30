@@ -25,7 +25,9 @@ export default function ShowcaseLoading() {
         <Container>
           <SectionHeader className="mb-12">
             <SectionEyebrow>Showcase</SectionEyebrow>
-            <SectionTitle>Work worth sharing</SectionTitle>
+            <SectionTitle asChild>
+              <h1>Work worth sharing</h1>
+            </SectionTitle>
             <SectionDescription>
               Filipino developer portfolios and projects living on is-pinoy.dev.
             </SectionDescription>
