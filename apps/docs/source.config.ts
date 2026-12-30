@@ -1,6 +1,7 @@
 import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
 import type { ThemeRegistrationRaw } from 'shiki';
+import { z } from 'zod';
 import isPinoyThemeRaw from './src/shiki-theme.json' with { type: 'json' };
 const isPinoyTheme = isPinoyThemeRaw as unknown as ThemeRegistrationRaw;
 
@@ -9,7 +10,11 @@ const isPinoyTheme = isPinoyThemeRaw as unknown as ThemeRegistrationRaw;
 export const docs = defineDocs({
   dir: 'content/docs',
   docs: {
-    schema: pageSchema,
+    schema: pageSchema.extend({
+      // Title for search results and shared links, where a short sidebar label
+      // like "Vercel" says too little. Falls back to `title`.
+      seoTitle: z.string().optional(),
+    }),
     postprocess: {
       includeProcessedMarkdown: true,
     },

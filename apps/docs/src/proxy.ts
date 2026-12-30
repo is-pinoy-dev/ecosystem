@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isMarkdownPreferred, rewritePath } from 'fumadocs-core/negotiation';
-import { docsContentRoute, docsRoute } from '@/lib/shared';
+import { docsContentRoute } from '@/lib/shared';
 
+// Docs are served from the site root, so these patterns take no prefix: `/` in
+// front of `{/*path}` would only match paths that start with a double slash.
 const { rewrite: rewriteDocs } = rewritePath(
-  `${docsRoute}{/*path}`,
+  '{/*path}',
   `${docsContentRoute}{/*path}/content.md`,
 );
 const { rewrite: rewriteSuffix } = rewritePath(
-  `${docsRoute}{/*path}.md`,
+  '{/*path}.md',
   `${docsContentRoute}{/*path}/content.md`,
 );
 
@@ -27,3 +29,15 @@ export default function proxy(request: NextRequest) {
 
   return NextResponse.next();
 }
+
+// Runs only for `.md` addresses and for clients that ask for Markdown, and never
+// for the content route itself, whose own paths already end in `.md`.
+export const config = {
+  matcher: [
+    '/((?!llms\\.mdx/).*\\.md)',
+    {
+      source: '/((?!_next/|api/|og/|.*\\.[^/]+$).*)',
+      has: [{ type: 'header', key: 'accept', value: '.*text/markdown.*' }],
+    },
+  ],
+};

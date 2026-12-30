@@ -49,7 +49,7 @@ const websiteSchema = {
   "@type": "WebSite",
   name: "is-pinoy.dev docs",
   url: "https://docs.is-pinoy.dev",
-  isPartOf: {
+  publisher: {
     "@type": "Organization",
     name: "is-pinoy.dev",
     url: "https://is-pinoy.dev",
