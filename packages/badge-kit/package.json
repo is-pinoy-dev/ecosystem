@@ -15,7 +15,7 @@
   "dependencies": {
     "@jsquash/webp": "^1.4.0",
     "@resvg/resvg-wasm": "^2.6.2",
-    "hono": "^4.12.27"
+    "hono": "^4.13.26"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260527.1",
@@ -23,6 +23,6 @@
     "@workspace/typescript-config": "workspace:*",
     "typescript": "catalog:",
     "vitest": "catalog:",
-    "wrangler": "^4.95.0"
+    "wrangler": "^4.173.0"
   }
 }
