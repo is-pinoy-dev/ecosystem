@@ -1,5 +1,6 @@
 import "server-only"
 
+import { cacheLife } from "next/cache"
 import type { ShowcaseScreenshotStatus } from "./showcase-preview"
 
 export interface ShowcaseScreenshot {
@@ -23,6 +24,12 @@ interface ManifestResponse {
 export async function getScreenshotManifest(): Promise<
   Map<string, ShowcaseScreenshot>
 > {
+  "use cache"
+  // Failed answers are kept too, so that prerendering a page never depends on the
+  // Worker being up. `expire` is long because it is the whole page's: past it, a
+  // visitor waits for a fresh render instead of getting the last one.
+  cacheLife({ stale: 300, revalidate: 300, expire: 86400 })
+
   const workerUrl = process.env.SCREENSHOT_WORKER_URL
   const workerSecret = process.env.SCREENSHOT_WORKER_SECRET
   if (!workerUrl || !workerSecret) {

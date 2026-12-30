@@ -1,4 +1,6 @@
+import { cacheLife } from "next/cache"
 import { Sun } from "lucide-react"
+import { cachedNow } from "@/lib/cached-now"
 
 const WEEKS = 24
 const ROWS = 7
@@ -77,8 +79,8 @@ function startOfWeekMondayUTC(date: Date): Date {
   return d
 }
 
-function gridStartDate(): Date {
-  const currentWeekStart = startOfWeekMondayUTC(new Date())
+function gridStartDate(now: Date): Date {
+  const currentWeekStart = startOfWeekMondayUTC(now)
   const start = new Date(currentWeekStart)
   start.setUTCDate(start.getUTCDate() - (WEEKS - 1) * 7)
   return start
@@ -102,6 +104,14 @@ function monthLabelsFor(gridStart: Date): (string | null)[] {
     lastMonth = month
     return formatter.format(d)
   })
+}
+
+async function mergedPrCounts(gridStart: Date): Promise<number[][] | null> {
+  "use cache"
+  const counts = await fetchMergedPrCounts(gridStart)
+  if (counts) cacheLife("hours")
+  else cacheLife("minutes")
+  return counts
 }
 
 async function fetchMergedPrCounts(
@@ -234,7 +244,7 @@ function ContributionGridView({
       <div className="mt-2 flex gap-2.5">
         <div className="w-8 shrink-0" aria-hidden="true" />
         <div
-          className="grid min-w-0 flex-1 gap-1 text-[10px] leading-none text-muted-foreground"
+          className="grid min-h-2.5 min-w-0 flex-1 gap-1 text-[10px] leading-none text-muted-foreground"
           style={{ gridTemplateColumns }}
           aria-hidden="true"
         >
@@ -277,18 +287,21 @@ function ContributionGridView({
   )
 }
 
+// The skeleton is part of the prerendered page, so it cannot ask what month it is.
+const NO_MONTH_LABELS: null[] = Array.from({ length: WEEKS }, () => null)
+
 export function ContributionGridSkeleton() {
   return (
     <ContributionGridView
       tones={FALLBACK_TONES}
-      monthLabels={monthLabelsFor(gridStartDate())}
+      monthLabels={NO_MONTH_LABELS}
     />
   )
 }
 
 export async function ContributionGrid() {
-  const gridStart = gridStartDate()
-  const counts = await fetchMergedPrCounts(gridStart)
+  const gridStart = gridStartDate(await cachedNow())
+  const counts = await mergedPrCounts(gridStart)
   const tones = counts ? countsToTones(counts) : FALLBACK_TONES
 
   return (
