@@ -1,5 +1,13 @@
 # portfolio
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [1c414ba]
+  - @is-pinoy-dev/validate@1.3.1
+  - @is-pinoy-dev/schemas@1.6.1
+
 ## 0.1.1
 
 ### Patch Changes
