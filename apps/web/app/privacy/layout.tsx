@@ -1,11 +1,15 @@
 import type { Metadata } from "next"
 import { DocLayout } from "@/components/doc-layout"
+import { sharedOpenGraph } from "@/lib/metadata"
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | is-pinoy.dev",
+  title: "Privacy Policy",
   description:
     "How is-pinoy.dev handles data for subdomain claims, validation, abuse reports, and community operations.",
+  alternates: { canonical: "/privacy" },
   openGraph: {
+    ...sharedOpenGraph,
+    url: "/privacy",
     title: "Privacy Policy | is-pinoy.dev",
     description:
       "Read how the community-run is-pinoy.dev service handles data for subdomain claims and operations.",
