@@ -11,7 +11,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@cloudflare/puppeteer": "^1.1.0"
+    "@cloudflare/puppeteer": "^2.0.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260527.1",
