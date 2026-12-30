@@ -3,6 +3,7 @@ import { Badge } from "@is-pinoy-dev/ui/components/badge"
 import { Container } from "@is-pinoy-dev/ui/components/container"
 import { StatusIndicator } from "@is-pinoy-dev/ui/components/status-indicator"
 import { ProgressLink } from "@/components/progress-link"
+import { isHiddenSite } from "@/lib/hidden-sites"
 import { getRegisteredSubdomains } from "@/lib/subdomains"
 
 const ROW_COUNT = 3
@@ -23,6 +24,7 @@ async function fetchRecentlyClaimed(): Promise<ClaimedDomain[]> {
   // section is genuinely "recently claimed" rather than alphabetical.
   const registered = await getRegisteredSubdomains()
   return registered
+    .filter((entry) => !isHiddenSite(entry.subdomain))
     .slice(0, RECENTLY_CLAIMED_LIMIT)
     .map((entry) => ({ subdomain: entry.subdomain, owner: entry.owner.github }))
 }

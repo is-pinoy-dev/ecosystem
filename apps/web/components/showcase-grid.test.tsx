@@ -14,6 +14,9 @@ vi.mock("@/lib/subdomains", () => ({ getRegisteredSubdomains }))
 vi.mock("@/lib/screenshot-manifest", () => ({ getScreenshotManifest }))
 vi.mock("@/lib/captured-subdomains", () => ({ getCapturedSubdomains }))
 vi.mock("@/lib/visits", () => ({ getShowcaseVisits }))
+vi.mock("@/lib/hidden-sites", () => ({
+  isHiddenSite: (subdomain: string) => subdomain === "offline",
+}))
 
 const { ShowcaseGrid, ShowcaseHighlights } = await import("./showcase-grid")
 
@@ -502,6 +505,43 @@ describe("ShowcaseHighlights", () => {
     expect(html).toContain(
       "https://cdn.is-pinoy.dev/showcase/delta/preview-v1.jpeg"
     )
+  })
+})
+
+describe("sites that do not load", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    // Newest of all and captured, so only the hidden list can keep it out.
+    getRegisteredSubdomains.mockResolvedValue([
+      entry("offline", "six"),
+      ...REGISTRY,
+    ])
+    getScreenshotManifest.mockResolvedValue(
+      captures("offline", ...REGISTRY.map((e) => e.subdomain))
+    )
+    getCapturedSubdomains.mockResolvedValue(new Set())
+    getShowcaseVisits.mockResolvedValue(new Map())
+  })
+
+  it("are left out of the grid and its count", async () => {
+    const html = await render(ShowcaseGrid())
+
+    expect(orderOf(html)).toEqual(REGISTRY.map((e) => e.subdomain))
+    expect(html).toMatch(/5(<!-- -->)? SITE/)
+  })
+
+  it("are never featured on the landing page", async () => {
+    vi.useFakeTimers()
+    const featured = new Set<string>()
+    for (let week = 0; week < 6; week++) {
+      vi.setSystemTime(new Date(WEEK_ONE.getTime() + week * 7 * 86_400_000))
+      const html = await render(ShowcaseHighlights())
+      orderOf(html).forEach((name) => featured.add(name))
+    }
+    vi.useRealTimers()
+
+    expect(featured.size).toBeGreaterThan(0)
+    expect(featured).not.toContain("offline")
   })
 })
 

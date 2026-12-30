@@ -11,6 +11,8 @@
 // single fetch. Results are cached via Next's `revalidate` so the N+1 GitHub
 // calls only run once per revalidation window.
 
+import { isHiddenSite } from "@/lib/hidden-sites"
+
 const DOMAINS_REPO = "is-pinoy-dev/domains"
 const REVALIDATE_SECONDS = 3600
 
@@ -175,7 +177,8 @@ export async function getRegisteredSubdomains(): Promise<RegisteredSubdomain[]> 
 
 /**
  * Fetch a small profile sample for lightweight community surfaces. Unlike the
- * full registry loader, this intentionally skips commit-history requests.
+ * full registry loader, this intentionally skips commit-history requests, and
+ * leaves out sites that do not load, since each profile links to one.
  */
 export async function getRegisteredSubdomainProfiles(
   limit: number,
@@ -196,6 +199,7 @@ export async function getRegisteredSubdomainProfiles(
     }[]
     const candidates = files
       .filter((file) => file.name.endsWith(".json") && file.download_url)
+      .filter((file) => !isHiddenSite(file.name.replace(/\.json$/, "")))
       .sort((a, b) => a.name.localeCompare(b.name))
       .slice(0, Math.max(0, limit))
 
