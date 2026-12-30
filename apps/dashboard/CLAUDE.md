@@ -38,8 +38,8 @@ one unlocks. In particular:
   they are set but refused, the log line is
   `[domains] registry database unavailable` — run `db:check`, which names the
   offending variable, and see README.md's Troubleshooting section.
-- `CRON_SECRET` — presented by Vercel Cron on the scheduled
-  `GET /api/registry/refresh`, which is what keeps D1 current. Without a
+- `CRON_SECRET` — presented as a bearer token by the Vercel schedule in
+  `vercel.json` on `GET /api/registry/refresh`, which is what keeps D1 current. Without a
   working schedule the dashboard serves an ever-staler list, and the fallback
   to GitHub never kicks in because D1 is reachable and simply stale.
 - `REGISTRY_SYNC_SECRET` — optional second secret for the same endpoint. Lets

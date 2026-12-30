@@ -19,7 +19,8 @@ remembers to send one fails silently and indefinitely; a refresh the dashboard
 performs itself can at worst be an hour late. So `/api/registry/refresh` now
 reads the registry from GitHub and reconciles the table against it — a full
 upsert-and-delete, so a missed or replayed refresh converges and a rebuild of
-an empty table is just a refresh. `vercel.json` runs it hourly.
+an empty table is just a refresh. `vercel.json` runs it hourly, as a Vercel schedule rather than a legacy cron
+job.
 
 Reading git says what every record should be and nothing about whether
 Cloudflare agrees, so a refresh never writes `sync_status`, `last_error` or

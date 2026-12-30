@@ -49,7 +49,8 @@ via the GitHub API (slower, rate-limited, no timestamps or sync status).
 3. Apply the schema: `pnpm --filter dashboard db:migrate`
    (or `db:push` during development).
 4. Set `CRON_SECRET` (e.g. `openssl rand -hex 32`) in the dashboard
-   deployment — Vercel Cron presents it when it calls the refresh endpoint.
+   deployment — the schedule presents it as a bearer token when it calls the
+   refresh endpoint.
    Optionally set `REGISTRY_SYNC_SECRET` there and in the domains repo's
    Actions secrets, which lets the sync workflow report its outcome and
    refresh the list immediately instead of at the next tick.
@@ -110,8 +111,10 @@ GET /api/registry/refresh
 Authorization: Bearer $CRON_SECRET
 ```
 
-The schedule is declared in `vercel.json` and runs hourly. Nothing has to be
-pushed to the dashboard for its list to be right, which is the whole point of
+The schedule is declared in `vercel.json` under `schedules` — Vercel's current
+mechanism, not the legacy `crons` array — and runs hourly. Vercel sends
+`CRON_SECRET` as a bearer token on every run, which is what the endpoint
+checks. Nothing has to be pushed to the dashboard for its list to be right, which is the whole point of
 the arrangement — the previous one refreshed the read model *only* when the
 domains workflow posted a snapshot, and that POST had never been implemented,
 so the dashboard served a frozen list for weeks with nothing reporting a
