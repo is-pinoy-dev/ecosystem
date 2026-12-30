@@ -81,7 +81,9 @@ function MarqueeRow({
   duration: string
 }) {
   return (
-    <div className="marquee-row">
+    // Skipped while off screen: otherwise every frame the hero's map draws would
+    // have the browser restyle these chips too. The height is what a row takes up.
+    <div className="marquee-row [contain-intrinsic-height:36px] [content-visibility:auto]">
       <div
         className={`marquee-track flex items-center gap-3 py-1 ${
           reverse ? "marquee-track--reverse" : ""
