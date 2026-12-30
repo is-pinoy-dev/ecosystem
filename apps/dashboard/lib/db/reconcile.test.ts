@@ -201,3 +201,112 @@ describe("reconcile", () => {
     expect(del.name).toBe("maria")
   })
 })
+
+// A content-only refresh: the dashboard pulled the registry from git, so it
+// knows every record but nothing about the state of the Cloudflare zone.
+function contentOnly(overrides: Partial<IncomingDomain> = {}): IncomingDomain {
+  return incoming({ status: undefined, ...overrides })
+}
+
+describe("reconcile — a refresh that carries no sync outcome", () => {
+  it("leaves an existing row's sync columns alone", () => {
+    const { statements, counts } = reconcile(
+      [existingRow({ lastSyncedAt: new Date("2026-07-01T00:00:00.000Z") })],
+      [contentOnly()],
+      SYNCED_AT
+    )
+
+    expect(counts).toEqual({ inserted: 0, updated: 0, deleted: 0, total: 1 })
+    const stmt = assertType(statements[0], "update")
+    expect(stmt.set.syncStatus).toBeUndefined()
+    expect(stmt.set.lastError).toBeUndefined()
+    // The decisive one: `lastSyncedAt` is the age of the zone, not the age of
+    // this projection, so a pull must not touch it.
+    expect(stmt.set.lastSyncedAt).toBeUndefined()
+  })
+
+  it("keeps a failed row failed, with its error intact", () => {
+    const { statements } = reconcile(
+      [existingRow({ syncStatus: "failed", lastError: "token lacks DNS:Edit" })],
+      [contentOnly()],
+      SYNCED_AT
+    )
+
+    const stmt = assertType(statements[0], "update")
+    expect(stmt.set.syncStatus).toBeUndefined()
+    expect(stmt.set.lastError).toBeUndefined()
+  })
+
+  it("inserts a new domain without claiming it is synced", () => {
+    const { statements, counts, screenshotCandidates } = reconcile(
+      [],
+      [contentOnly()],
+      SYNCED_AT
+    )
+
+    expect(counts.inserted).toBe(1)
+    const stmt = assertType(statements[0], "insert")
+    expect(stmt.values.records).toEqual({ CNAME: "juandelacruz.github.io" })
+    // Omitted entirely rather than set: the column defaults to `pending`, and
+    // the next sync that reports on the domain is what marks it live.
+    expect(stmt.values.syncStatus).toBeUndefined()
+    expect(stmt.values.lastSyncedAt).toBeUndefined()
+    expect(stmt.values.screenshotStatus).toBeUndefined()
+    expect(screenshotCandidates).toEqual([])
+  })
+
+  it("still queues a refresh when a live domain's records change", () => {
+    const { statements, screenshotCandidates } = reconcile(
+      [existingRow({ syncStatus: "synced" })],
+      [contentOnly({ records: { CNAME: "new-target.github.io" } })],
+      SYNCED_AT
+    )
+
+    const stmt = assertType(statements[0], "update")
+    expect(stmt.set.records).toEqual({ CNAME: "new-target.github.io" })
+    expect(stmt.set.syncStatus).toBeUndefined()
+    expect(screenshotCandidates).toEqual([
+      { portfolioId: "juan", reason: "scheduled_refresh" },
+    ])
+  })
+
+  it("queues nothing when a domain that is not live changes", () => {
+    const { screenshotCandidates } = reconcile(
+      [existingRow({ syncStatus: "pending", screenshotStatus: "pending" })],
+      [contentOnly({ records: { CNAME: "new-target.github.io" } })],
+      SYNCED_AT
+    )
+
+    expect(screenshotCandidates).toEqual([])
+  })
+
+  it("deletes a removed domain just the same", () => {
+    const { statements, counts } = reconcile(
+      [existingRow(), existingRow({ name: "maria" })],
+      [contentOnly()],
+      SYNCED_AT
+    )
+
+    expect(counts.deleted).toBe(1)
+    const del = assertType(
+      statements.find((s) => s.type === "delete"),
+      "delete"
+    )
+    expect(del.name).toBe("maria")
+  })
+
+  it("marks a row live once a sync does report on it", () => {
+    const { statements, screenshotCandidates } = reconcile(
+      [existingRow({ syncStatus: "pending" })],
+      [incoming({ status: "synced" })],
+      SYNCED_AT
+    )
+
+    const stmt = assertType(statements[0], "update")
+    expect(stmt.set.syncStatus).toBe("synced")
+    expect(stmt.set.lastSyncedAt).toBe(SYNCED_AT)
+    expect(screenshotCandidates).toEqual([
+      { portfolioId: "juan", reason: "initial" },
+    ])
+  })
+})

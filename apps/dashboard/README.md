@@ -48,8 +48,12 @@ via the GitHub API (slower, rate-limited, no timestamps or sync status).
    `CLOUDFLARE_D1_API_TOKEN` (all three are required for the DB path to activate).
 3. Apply the schema: `pnpm --filter dashboard db:migrate`
    (or `db:push` during development).
-4. Set `REGISTRY_SYNC_SECRET` (e.g. `openssl rand -hex 32`) in the dashboard
-   deployment and in the domains repo's Actions secrets.
+4. Set `CRON_SECRET` (e.g. `openssl rand -hex 32`) in the dashboard
+   deployment — the schedule presents it as a bearer token when it calls the
+   refresh endpoint.
+   Optionally set `REGISTRY_SYNC_SECRET` there and in the domains repo's
+   Actions secrets, which lets the sync workflow report its outcome and
+   refresh the list immediately instead of at the next tick.
 5. Confirm the credentials work: `pnpm --filter dashboard db:check`.
 
 ### Troubleshooting
@@ -97,61 +101,82 @@ seconds at a time rather than spending a failed round trip on every render, and
 logs the reason once per cool-off instead of once per query. A corrected value
 takes effect on its own; no redeploy is needed to clear it.
 
-### Sync event contract
+### Keeping the read model current
 
-After each Cloudflare sync run, the domains-repo workflow POSTs the **full
-registry snapshot** with per-domain results to the dashboard:
+The dashboard **pulls**. On a schedule it reads `is-pinoy-dev/domains` over the
+GitHub API and reconciles the `subdomains` table against what it finds:
 
 ```
-POST /api/registry/events
+GET /api/registry/refresh
+Authorization: Bearer $CRON_SECRET
+```
+
+The schedule is declared in `vercel.json` under `schedules` — Vercel's current
+mechanism, not the legacy `crons` array — and runs hourly. Vercel sends
+`CRON_SECRET` as a bearer token on every run, which is what the endpoint
+checks. Nothing has to be pushed to the dashboard for its list to be right, which is the whole point of
+the arrangement — the previous one refreshed the read model *only* when the
+domains workflow posted a snapshot, and that POST had never been implemented,
+so the dashboard served a frozen list for weeks with nothing reporting a
+problem. A pull that nobody has to remember to trigger cannot fail that way:
+the worst a broken tick can do is leave the list an hour stale.
+
+Reconciliation is a full upsert-and-delete against the registry, so a missed
+or replayed refresh converges on the same state and a rebuild of an empty
+table is just a refresh.
+
+#### What a pull can and cannot know
+
+Reading git tells the dashboard what every record *should* be. It says nothing
+about whether Cloudflare agrees, so a refresh leaves `sync_status`,
+`last_error` and `last_synced_at` untouched. `last_synced_at` is the one that
+would mislead: it is the age of the zone, and a pull that stamped it would
+quietly turn it into the age of the projection.
+
+The sync run reports that separately, and only that:
+
+```
+POST /api/registry/refresh
 Authorization: Bearer $REGISTRY_SYNC_SECRET
 Content-Type: application/json
 
 {
-  "syncedAt": "2026-07-18T10:00:00Z",
-  "domains": [
-    {
-      "subdomain": "juan",
-      "owner": { "github": "juandelacruz", "email": "juan@example.com" },
-      "records": { "CNAME": "juandelacruz.github.io" },
-      "status": "synced",          // "synced" | "failed" | "pending"
-      "error": null,                // set when status is "failed"
-      "createdAt": "2025-11-02T08:15:00Z",  // optional: first commit that added the file
-      "updatedAt": "2026-03-19T14:02:00Z"   // optional: last commit touching the file
-    }
-  ]
+  "syncStatus": "synced",          // "synced" | "failed" | "pending"
+  "syncedAt": "2026-12-30T09:12:07Z",
+  "error": null                    // set when syncStatus is "failed"
 }
 ```
 
-`createdAt`/`updatedAt` are optional git-derived dates
-(`git log --follow --format=%cI -- subdomains/<name>.json` — last line is the
-first commit, first line the latest). When provided they become the row's
-registration and last-change dates — including retroactively, so rows from an
-earlier backfill without dates are corrected on the next sync. Without them,
-insert time and `syncedAt` are used.
+The outcome is run-level because the sync is: `registry sync` applies a batch
+of changes and reports how many failed, not which domains they belonged to.
+The POST does the same pull as the schedule and then applies that outcome to
+the records it found. An empty body is accepted and means a plain refresh.
 
-The handler reconciles the table against the snapshot (upsert + delete +
-`updated_at` bumped only when a record's content actually changed), so
-duplicate or replayed deliveries are idempotent. Because it is a full
-snapshot, a lost delivery heals itself on the next sync — and a manual
-backfill is just re-running the same POST.
+The domains repo sends this right after its Cloudflare sync, so a new
+registration appears within seconds rather than at the next tick. It is an
+optimization, not the mechanism — the step does not fail the workflow if the
+secret is missing or the endpoint is down, because the schedule is what
+guarantees the list is current.
 
-Example workflow step for the domains repo, after the existing sync step:
+#### Registration dates
 
-```yaml
-- name: Notify dashboard
-  if: always()
-  run: |
-    curl -sf -X POST "$DASHBOARD_URL/api/registry/events" \
-      -H "Authorization: Bearer ${{ secrets.REGISTRY_SYNC_SECRET }}" \
-      -H "Content-Type: application/json" \
-      --data @snapshot.json
-  env:
-    DASHBOARD_URL: https://dashboard.is-pinoy.dev
-```
+`created_at` and `updated_at` come from the commits that touched each record
+file, looked up through the commits API — but only for records the table does
+not already hold. A steady-state refresh spends nothing on them; a rebuild
+still dates every record from its own history rather than stamping the whole
+registry with the moment it was rebuilt.
 
-where `snapshot.json` is assembled from the `subdomains/*.json` files plus the
-sync results of the run.
+The lookup filters by path and deliberately does **not** follow renames. A
+subdomain file is usually created by copying a neighbour's, and git's rename
+detection scores that as a rename — which is how `--follow` once dated
+`bosquejun.json` from `mee.json` and reported a registration date from before
+the subdomain existed. Rows are keyed by subdomain name, so even a real rename
+is a new row rather than a continuation.
+
+A record whose dates cannot be read is stored undated rather than failing the
+refresh; the records, owners and deletions the projection exists for are worth
+more than a cosmetic column. Set `GITHUB_TOKEN` if a rebuild runs into the
+unauthenticated 60 req/hr limit.
 
 ## Automated showcase screenshots
 

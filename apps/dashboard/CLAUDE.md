@@ -38,17 +38,28 @@ one unlocks. In particular:
   they are set but refused, the log line is
   `[domains] registry database unavailable` — run `db:check`, which names the
   offending variable, and see README.md's Troubleshooting section.
-- `REGISTRY_SYNC_SECRET` — authenticates the domains-repo sync workflow's
-  `POST /api/registry/events` snapshot that keeps D1 current.
+- `CRON_SECRET` — presented as a bearer token by the Vercel schedule in
+  `vercel.json` on `GET /api/registry/refresh`, which is what keeps D1 current. Without a
+  working schedule the dashboard serves an ever-staler list, and the fallback
+  to GitHub never kicks in because D1 is reachable and simply stale.
+- `REGISTRY_SYNC_SECRET` — optional second secret for the same endpoint. Lets
+  the domains-repo sync workflow report a run's outcome and refresh
+  immediately rather than at the next tick; set the same value on that repo.
+- `DASHBOARD_URL` — repo variable on the domains repo pointing at this
+  deployment; defaults to `https://dashboard.is-pinoy.dev`.
 
 ## Architecture
 
 - Git (`is-pinoy-dev/domains`) is always the source of truth for DNS. The D1
   database is a **read model** — a rebuildable projection plus last-sync
   status — never the authority. A failed D1 write must never affect DNS.
-- `POST /api/registry/events` reconciles the full registry snapshot
-  (upsert + delete, `updated_at` bumped only on real content change) — it's
-  idempotent, so replayed or lost deliveries self-heal on the next sync.
+- `/api/registry/refresh` pulls the registry from GitHub and reconciles the
+  table against it (upsert + delete, `updated_at` bumped only on real content
+  change) — idempotent, so a missed or replayed refresh converges. `GET` is
+  the scheduled refresh; `POST` does the same and additionally applies a sync
+  run's reported outcome. A pull cannot know whether Cloudflare agrees with
+  git, so it never writes `sync_status`, `last_error` or `last_synced_at` —
+  only a reported outcome does.
 - Screenshot generation for the showcase runs out-of-band in the
   `tools/screenshots` Worker (Browser Rendering + Queue + D1 + R2), triggered
   by a bounded enqueue call after the registry-event response completes —

@@ -49,15 +49,22 @@ pnpm --filter dashboard db:migrate
 Use a throwaway database so test writes stay out of production:
 `pnpm dlx wrangler d1 create dashboard-verify` and pass its id.
 
-Start the server with those three vars plus `REGISTRY_SYNC_SECRET=<secret>`,
-then drive `POST /api/registry/events` (`Authorization: Bearer <secret>`, full
-snapshot payload — see README contract). Checks worth repeating: 401 without/
-with wrong secret, 400 on bad JSON/payload, replayed snapshot → all counts 0,
-changed records → `updated:1` and `updated_at` = payload `updatedAt` (or
-`syncedAt` when absent), missing domain → deleted, payload `createdAt`/
-`updatedAt` retroactively heal rows inserted without git dates. When the D1 env
-vars are unset the pages fall back to the GitHub fetch and the events endpoint
-refuses everything.
+Start the server with those three vars plus `CRON_SECRET=<secret>`, then drive
+`GET /api/registry/refresh` (`Authorization: Bearer <secret>`). It reads the
+live registry from GitHub, so expect the first call against an empty table to
+insert every subdomain and to spend two commit-API calls per record dating
+them — set `GITHUB_TOKEN` or it will hit the 60 req/hr limit.
+
+Checks worth repeating: 401 without/with a wrong secret; a second refresh
+right after the first → all counts 0 and `dated: 0` (nothing new to date);
+delete a row by hand → the next refresh re-inserts it with its real
+`created_at`; `sync_status`, `last_error` and `last_synced_at` unchanged by
+any `GET`. Then `POST` the same endpoint with
+`{"syncStatus":"failed","error":"..."}` and confirm every row goes to failed,
+and `{"syncStatus":"synced"}` puts them back — 400 on bad JSON or an unknown
+status, and an empty body accepted as a plain refresh. When the D1 env vars
+are unset the pages fall back to the GitHub fetch and the endpoint answers
+503.
 
 ## Gotchas
 

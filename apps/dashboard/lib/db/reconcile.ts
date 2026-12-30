@@ -3,14 +3,25 @@ import { subdomains, type SubdomainRow, type SyncStatus } from "./schema"
 type InsertValues = typeof subdomains.$inferInsert
 type UpdateSet = Partial<Omit<InsertValues, "name">>
 
-// One incoming domain from the sync-event payload (already validated upstream).
+// One incoming domain from a registry snapshot (already validated upstream).
 // Git-derived dates arrive as optional ISO strings.
 export interface IncomingDomain {
   subdomain: string
   owner: { github: string; id?: number; email?: string }
   records: Record<string, unknown>
   features?: Record<string, unknown> | null
-  status: SyncStatus
+  /**
+   * Outcome of the Cloudflare sync for this domain, when the caller knows it.
+   *
+   * Omitted by a content-only refresh: the dashboard pulling the registry from
+   * git learns what every record *should* be, but nothing about whether
+   * Cloudflare agrees. Leaving the sync columns alone is the honest answer
+   * there — overwriting them with "synced" would claim a sync that never ran,
+   * and `lastSyncedAt` would start reporting the projection's age instead of
+   * the zone's. An existing row keeps the status it has; a new row stays at
+   * the schema default (`pending`) until a sync reports on it.
+   */
+  status?: SyncStatus
   error?: string | null
   createdAt?: string
   updatedAt?: string
@@ -53,12 +64,22 @@ export function reconcile(
     const contentUpdatedAt = domain.updatedAt
       ? new Date(domain.updatedAt)
       : null
-    const syncFields = {
-      syncStatus: domain.status,
-      lastError:
-        domain.status === "failed" ? (domain.error ?? "unknown error") : null,
-      lastSyncedAt: syncedAt,
-    }
+    const syncFields =
+      domain.status === undefined
+        ? {}
+        : {
+            syncStatus: domain.status,
+            lastError:
+              domain.status === "failed"
+                ? (domain.error ?? "unknown error")
+                : null,
+            lastSyncedAt: syncedAt,
+          }
+    // What this row's sync status will be once the statement applies. Drives
+    // the screenshot decisions below, which care about the domain being live
+    // rather than about who last reported on it.
+    const effectiveStatus =
+      domain.status ?? current?.syncStatus ?? ("pending" as const)
 
     if (!current) {
       statements.push({
@@ -71,7 +92,7 @@ export function reconcile(
           records: domain.records,
           features: domain.features ?? null,
           ...syncFields,
-          ...(domain.status === "synced" && {
+          ...(effectiveStatus === "synced" && {
             screenshotStatus: "pending" as const,
             screenshotRequestedAt: syncedAt,
           }),
@@ -83,7 +104,7 @@ export function reconcile(
           }),
         },
       })
-      if (domain.status === "synced") {
+      if (effectiveStatus === "synced") {
         screenshotCandidates.push({
           portfolioId: domain.subdomain,
           reason: "initial",
@@ -101,7 +122,7 @@ export function reconcile(
       JSON.stringify(current.features ?? null) !==
         JSON.stringify(domain.features ?? null)
     const becameActive =
-      current.syncStatus !== "synced" && domain.status === "synced"
+      current.syncStatus !== "synced" && effectiveStatus === "synced"
 
     // Payload dates correct rows that were first inserted without git dates
     // (their timestamps are the backfill time, not registration or the last
@@ -131,7 +152,7 @@ export function reconcile(
           updatedAt: contentUpdatedAt ?? syncedAt,
         }),
         ...((becameActive ||
-          (contentChanged && domain.status === "synced")) && {
+          (contentChanged && effectiveStatus === "synced")) && {
           screenshotStatus: "pending" as const,
           screenshotRequestedAt: syncedAt,
         }),
@@ -143,7 +164,7 @@ export function reconcile(
         portfolioId: domain.subdomain,
         reason: "initial",
       })
-    } else if (contentChanged && domain.status === "synced") {
+    } else if (contentChanged && effectiveStatus === "synced") {
       screenshotCandidates.push({
         portfolioId: domain.subdomain,
         reason: "scheduled_refresh",
