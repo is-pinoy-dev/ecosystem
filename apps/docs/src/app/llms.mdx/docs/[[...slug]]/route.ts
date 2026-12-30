@@ -1,4 +1,5 @@
 import { getLLMText, getPageMarkdownUrl, source } from '@/lib/source';
+import { baseUrl } from '@/lib/shared';
 import { notFound } from 'next/navigation';
 
 export const revalidate = false;
@@ -11,6 +12,8 @@ export async function GET(_req: Request, { params }: RouteContext<'/llms.mdx/doc
   return new Response(await getLLMText(page), {
     headers: {
       'Content-Type': 'text/markdown',
+      // Same text as the page, so search engines should credit the page.
+      Link: `<${baseUrl}${page.url}>; rel="canonical"`,
     },
   });
 }

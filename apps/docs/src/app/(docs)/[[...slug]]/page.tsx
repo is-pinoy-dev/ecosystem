@@ -82,7 +82,7 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
         <MarkdownCopyButton markdownUrl={markdownUrl} />
         <ViewOptionsPopover
           markdownUrl={markdownUrl}
-          githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${page.path}`}
+          githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/apps/docs/content/docs/${page.path}`}
         />
       </div>
       <DocsBody>
@@ -107,14 +107,19 @@ export async function generateMetadata(
   const page = source.getPage(params.slug)
   if (!page) notFound()
 
+  const title = page.data.seoTitle ?? page.data.title
+
   return {
-    title: page.data.title,
+    title,
     description: page.data.description,
     alternates: {
       canonical: `${baseUrl}${page.url}`,
     },
     openGraph: {
-      title: page.data.title,
+      // Replaces the layout's `openGraph` rather than merging with it.
+      siteName: "is-pinoy.dev docs",
+      locale: "en_US",
+      title,
       description: page.data.description,
       url: `${baseUrl}${page.url}`,
       type: "article",

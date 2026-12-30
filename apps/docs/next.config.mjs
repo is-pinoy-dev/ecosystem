@@ -20,7 +20,7 @@ const config = {
   reactStrictMode: true,
   async redirects() {
     return [
-      { source: '/', destination: '/guides', permanent: false },
+      { source: '/', destination: '/guides', permanent: true },
       { source: '/getting-started', destination: '/guides/getting-started', permanent: true },
       { source: '/getting-started/:path*', destination: '/guides/getting-started/:path*', permanent: true },
       { source: '/providers', destination: '/guides/providers', permanent: true },
