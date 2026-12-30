@@ -3,7 +3,6 @@ import {
   BadgeCheck,
   BookOpen,
   Compass,
-  Gauge,
   Globe,
   Image as ImageIcon,
   LayoutDashboard,
@@ -146,13 +145,6 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: ImageIcon,
         external: true,
         tag: "/_tools",
-      },
-      {
-        label: "Status",
-        description: "Live uptime, DNS, and SSL checks across the network.",
-        href: "https://status.is-pinoy.dev",
-        icon: Gauge,
-        external: true,
       },
       {
         label: "CLI",

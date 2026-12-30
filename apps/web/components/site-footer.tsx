@@ -6,7 +6,6 @@ import { ProgressLink } from "@/components/progress-link"
 const RESOURCE_LINKS = [
   { label: "Docs", href: "https://docs.is-pinoy.dev", external: true },
   { label: "Showcase", href: "/showcase" },
-  { label: "Status", href: "https://status.is-pinoy.dev", external: true },
 ]
 
 const LEGAL_LINKS = [
