@@ -577,7 +577,6 @@ function HighlightCard({
           screenshotUrl={entry.screenshotUrl}
           screenshotStatus={entry.screenshotStatus}
           subdomain={entry.subdomain}
-          loading="eager"
         />
         <div className="pointer-events-none absolute inset-0 bg-primary/0 transition-colors duration-[140ms] group-hover:bg-primary/5" />
         {featured ? (

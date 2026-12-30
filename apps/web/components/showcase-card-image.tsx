@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import Image from "next/image"
 
 import {
   previewFallbackUrl,
@@ -14,11 +15,12 @@ function PreviewUnavailable({ subdomain }: { subdomain: string }) {
       data-state="unavailable"
     >
       {/* The official repository icon; intentionally reused, never redrawn. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
         src="/logo.png"
         alt=""
         aria-hidden="true"
+        width={36}
+        height={36}
         className="size-9 object-contain opacity-75"
       />
       <div className="flex min-w-0 flex-col gap-1">

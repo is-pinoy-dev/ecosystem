@@ -1,12 +1,13 @@
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { ImageResponse } from "next/og"
+import sharp from "sharp"
 import { getRegisteredSubdomains } from "@/lib/subdomains"
 
 export const runtime = "nodejs"
 export const alt = "is-pinoy.dev — The home of Filipino developers."
 export const size = { width: 1200, height: 630 }
-export const contentType = "image/png"
+export const contentType = "image/jpeg"
 
 const accent = "#175CD3"
 
@@ -31,7 +32,7 @@ export default async function OgImage() {
 
   const countLabel = formatCount(subdomainCount)
 
-  return new ImageResponse(
+  const png = new ImageResponse(
     <div
       style={{
         position: "relative",
@@ -86,4 +87,14 @@ export default async function OgImage() {
       ],
     }
   )
+
+  // ImageResponse only writes PNG, which is a poor fit for this photographic
+  // background: 649 KB, over the 600 KB some chat apps allow for a preview.
+  const jpeg = await sharp(await png.arrayBuffer())
+    .jpeg({ quality: 88, chromaSubsampling: "4:4:4" })
+    .toBuffer()
+
+  return new Response(new Uint8Array(jpeg), {
+    headers: { "Content-Type": contentType },
+  })
 }
