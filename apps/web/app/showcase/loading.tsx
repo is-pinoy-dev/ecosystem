@@ -26,10 +26,12 @@ export default function ShowcaseLoading() {
           <SectionHeader className="mb-12">
             <SectionEyebrow>Showcase</SectionEyebrow>
             <SectionTitle asChild>
-              <h1>Work worth sharing</h1>
+              <h1>Filipino developer portfolios</h1>
             </SectionTitle>
             <SectionDescription>
-              Filipino developer portfolios and projects living on is-pinoy.dev.
+              Portfolios by Filipino developers, each on its own free
+              is-pinoy.dev subdomain. Browse them for ideas, see how others
+              present their work, then claim a name and add yours.
             </SectionDescription>
           </SectionHeader>
 
