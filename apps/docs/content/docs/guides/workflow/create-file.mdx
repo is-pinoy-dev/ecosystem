@@ -26,7 +26,7 @@ Open the file and fill it in:
 
 Pick the tab for your hosting provider:
 
-<Tabs items={["Vercel (CNAME + TXT)", "GitHub Pages", "Cloudflare Pages", "A record"]}>
+<Tabs items={["Vercel (CNAME + TXT)", "Netlify", "GitHub Pages", "Cloudflare Pages", "A record"]}>
   <Tab value="Vercel (CNAME + TXT)">
     Vercel needs both records — the TXT verification value is not optional. See the [Vercel guide](/guides/providers/vercel) for why.
 
@@ -44,6 +44,24 @@ Pick the tab for your hosting provider:
         "TXT": {
           "value": "vc-domain-verify=yourname.is-pinoy.dev,abc123",
           "provider": "vercel"
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab value="Netlify">
+    Your CNAME target is your site's `netlify.app` address. Add the domain in Netlify first. See the [Netlify guide](/guides/providers/netlify).
+
+    ```json
+    {
+      "$schema": "https://raw.githubusercontent.com/is-pinoy-dev/ecosystem/main/packages/schemas/schema/v1/subdomain.schema.json",
+      "subdomain": "yourname",
+      "owner": {
+        "github": "your-github-username"
+      },
+      "records": {
+        "CNAME": {
+          "value": "your-site.netlify.app."
         }
       }
     }

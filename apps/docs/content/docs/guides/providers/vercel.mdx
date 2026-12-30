@@ -1,11 +1,13 @@
 ---
 title: Vercel
 seoTitle: Connect a Free Subdomain to Vercel
-description: How to find your DNS values from Vercel to register an is-pinoy.dev subdomain.
+description: Connect your Vercel site to a free is-pinoy.dev subdomain. Add the domain, copy the CNAME and TXT values, and fix errors like DEPLOYMENT_NOT_FOUND.
 icon: Vercel
 ---
 
-This guide walks you through finding the CNAME and TXT values you need from Vercel.
+This guide walks you through connecting a site hosted on Vercel to an is-pinoy.dev subdomain. You add the domain in Vercel, copy the CNAME and TXT values it gives you, and put both in your JSON file.
+
+Already set up and seeing an error? Go to [Common errors](#common-errors).
 
 <Callout type="warn">
   **Vercel always needs both records.** On is-pinoy.dev, a Vercel domain needs a
@@ -168,13 +170,84 @@ That has two consequences worth understanding:
   Vercel validates certificates by querying DNS directly, and the Cloudflare
   proxy interferes with that. (This is also why the [Site Audit](/tools/site-audit)
   tool, which needs `proxied: true`, is a poor fit for Vercel-hosted sites.)
-- **"Invalid Configuration" on Vercel's dashboard** — Vercel shows this warning
-  until your PR is merged and DNS has propagated. This is expected. Vercel
-  cannot verify the records until they are live.
 - **The TXT record is temporary** — Vercel's challenge is single-use. Once your
   domain is verified and serving, the registry detects it and may open a
   cleanup PR removing the TXT entry from your JSON file. This is safe and
   expected: re-verification always issues a fresh value anyway.
+
+## Check that it works
+
+After your PR is merged, check both records from your terminal:
+
+```bash
+dig yourname.is-pinoy.dev CNAME +short
+dig _vercel.is-pinoy.dev TXT +short | grep yourname
+```
+
+The first command should print your `vercel-dns` value, and the second should print your `vc-domain-verify` value. Then open **Settings** → **Domains** in your Vercel project. Once Vercel has verified the domain, the warning goes away and it issues your HTTPS certificate.
+
+If either command prints nothing, wait a few minutes and try again. See [DNS Propagation](/guides/troubleshooting/dns-propagation).
+
+## Common errors
+
+### "Invalid Configuration" in the dashboard
+
+This is normal until your PR is merged and DNS has updated, because Vercel can't check records that aren't live yet. If it's still there a day after the merge, compare the CNAME and TXT values in your JSON file with the ones Vercel shows. Open a new PR if they differ.
+
+### `404: DEPLOYMENT_NOT_FOUND`
+
+Your subdomain reaches Vercel, but no project there is using it. This is the most common error on broken is-pinoy.dev sites. Open **Settings** → **Domains** in your Vercel project and find your case:
+
+| What you see in Vercel | What to do |
+|---|---|
+| Your subdomain is listed and still asks for a TXT record | Compare the value with your JSON file. If they differ, or your file has no TXT record, open a PR with the value Vercel shows. If they match, ask Vercel to check the domain again from that page. |
+| Your subdomain isn't listed | Add it. Vercel creates a **new TXT value** each time you add a domain, so open a PR with the new value and check that the CNAME still matches. |
+| The project is gone | Deploy your site again, add the subdomain, and open a PR with the new CNAME and TXT values. |
+| Your subdomain is listed and verified | Check that your CNAME is the `vercel-dns` value and not a `*.vercel.app` address. |
+
+### The browser says the connection failed or isn't secure
+
+Visitors see an error such as `ERR_CONNECTION_CLOSED` or `ERR_SSL_PROTOCOL_ERROR` when Vercel has no certificate for your subdomain. The usual cause is the same as for `DEPLOYMENT_NOT_FOUND`. To find out, ask for the page without HTTPS:
+
+```bash
+curl http://yourname.is-pinoy.dev
+```
+
+If the reply mentions `DEPLOYMENT_NOT_FOUND`, follow the steps above. If it doesn't, Vercel may still be issuing the certificate, so check the domain's status in **Settings** → **Domains** and try again in a few minutes.
+
+### `503: DEPLOYMENT_PAUSED`
+
+Vercel has paused your project, often because it went over a usage limit. Your DNS is fine.
+
+Check your usage and your email for a message from Vercel, then open the project and select **Resume Project**. On the free Hobby plan you may have to wait up to 30 days after going over a limit, and Vercel doesn't resume the project for you.
+
+### Visitors are asked to log in to Vercel
+
+Deployment Protection is covering your public site. In **Settings** → **Deployment Protection**, choose **Standard Protection**, which protects previews and leaves your production domain open.
+
+### The homepage works, but other pages show `404: NOT_FOUND`
+
+Your domain is working, and the missing page is in your app. For a single-page app, such as React with Vite, add a [rewrite](https://vercel.com/docs/rewrites) that sends every path to `index.html`.
+
+## Questions about `www`, apex domains and A records
+
+**Do I need `www`?** No. `www.yourname.is-pinoy.dev` doesn't exist, and the registry can't create it, because names can't contain dots. Share the address without `www`.
+
+**Do I add `is-pinoy.dev` to Vercel?** No. Add only your full subdomain. `is-pinoy.dev` is the apex, or main, domain and belongs to the registry, so Vercel can't verify it for you.
+
+**Can I use an A record instead?** No. Vercel uses A records for apex domains like `example.com`. A subdomain needs the CNAME.
+
+**Can I use my own domain too?** Yes. Add both to the same project under **Settings** → **Domains**. If both show the same site, set your [canonical URL](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) to the one you want Google to show.
+
+## Moving to another project or account
+
+The CNAME and TXT values belong to one project, so both change when you move:
+
+1. Remove `yourname.is-pinoy.dev` from the old project
+2. Add it to the new project
+3. Open a PR that replaces both values in your JSON file
+
+Your subdomain is offline between the first step and the merge.
 
 ---
 

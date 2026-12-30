@@ -10,13 +10,13 @@ Your `records` object can contain one or more of the following DNS record types.
 
 | Type | Use case | Example value |
 |------|----------|---------------|
-| `CNAME` | Hosted platforms (Vercel, GitHub Pages, Cloudflare Pages) | `xxxxxxxxxxxxxxxx.vercel-dns-017.com.` |
+| `CNAME` | Hosted platforms (Vercel, Netlify, GitHub Pages, Cloudflare Pages) | `xxxxxxxxxxxxxxxx.vercel-dns-017.com.` |
 | `A` | Custom server or VPS | `203.0.113.1` |
 | `TXT` | Vercel domain verification | `vc-domain-verify=yourname.is-pinoy.dev,abc123` |
 
 ## CNAME
 
-Use this when your portfolio is hosted on a platform like Vercel, GitHub Pages, or Cloudflare Pages. The platform gives you a hostname to point at.
+Use this when your portfolio is hosted on a platform like Vercel, Netlify, GitHub Pages, or Cloudflare Pages. The platform gives you a hostname to point at.
 
 ```json
 "records": {
@@ -87,7 +87,7 @@ That is deliberate. Vercel resolves its ownership check at the registrable-domai
 You never create this record yourself, and you cannot choose its name: supply the value plus `"provider": "vercel"`, and the registry places it.
 
 <Callout type="info">
-  **Why only Vercel?** Vercel is the only supported host that verifies ownership through a DNS TXT challenge the registry can create. Others either need no DNS verification for subdomains (Netlify, Cloudflare Pages) or use a challenge name tied to your account that can't be derived from a provider value (GitHub Pages: `_github-pages-challenge-<username>`). See the [Provider Guides](/guides/providers).
+  **Why only Vercel?** Vercel is the only supported host that verifies ownership through a DNS TXT challenge the registry can create. Cloudflare Pages needs no DNS verification, and Netlify usually doesn't either, though it [sometimes asks for a TXT record](/guides/providers/netlify#netlify-asks-for-a-txt-record) the registry can't create yet. GitHub Pages uses a challenge name tied to your account that can't be derived from a provider value (`_github-pages-challenge-<username>`). See the [Provider Guides](/guides/providers).
 </Callout>
 
 ## Combining records
@@ -129,12 +129,13 @@ You can include multiple record types in one file. The standard combination is C
 | Provider | `proxied` | Why |
 |----------|-----------|-----|
 | Vercel | `false` | Vercel validates certificates by querying DNS directly; the proxy interferes and the dashboard reports "Invalid Configuration" |
+| Netlify | `false` | Netlify must handle HTTPS itself to issue the certificate; the proxy blocks that |
 | GitHub Pages | `false` | GitHub must see the record directly to verify the domain and issue the TLS certificate |
 | Cloudflare Pages | `false` — **required** | A proxied record across two Cloudflare accounts is rejected with **Error 1014: CNAME Cross-User Banned** |
 | Your own server / VPS | either | Enable it for DDoS protection and CDN caching |
 
 <Callout type="warn">
-  Platform tools like [Site Audit](/tools/site-audit) need `"proxied": true` to intercept `/_tools/*` requests. On all three hosted providers above, that conflicts with what the provider itself needs — so tools are practically limited to origins you control.
+  Platform tools like [Site Audit](/tools/site-audit) need `"proxied": true` to intercept `/_tools/*` requests. On every hosted provider above, that conflicts with what the provider itself needs — so tools are practically limited to origins you control.
 </Callout>
 
 ## What you cannot combine
