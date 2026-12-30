@@ -577,11 +577,6 @@ function HighlightCard({
           screenshotUrl={entry.screenshotUrl}
           screenshotStatus={entry.screenshotStatus}
           subdomain={entry.subdomain}
-          sizes={
-            featured
-              ? "(min-width: 1180px) 780px, (min-width: 1024px) 66vw, 100vw"
-              : undefined
-          }
         />
         <div className="pointer-events-none absolute inset-0 bg-primary/0 transition-colors duration-[140ms] group-hover:bg-primary/5" />
         {featured ? (

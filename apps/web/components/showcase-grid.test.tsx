@@ -484,9 +484,7 @@ describe("ShowcaseHighlights", () => {
 
     const html = await render(ShowcaseHighlights())
 
-    expect(html).toContain(
-      encodeURIComponent("/_tools/og/preview?subdomain=bravo")
-    )
+    expect(html).toContain("/_tools/og/preview?subdomain=bravo")
     expect(orderOf(html)).toEqual(["bravo", "charlie", "delta", "echo"])
   })
 

@@ -28,29 +28,8 @@ describe("ShowcaseCardImage", () => {
       />
     )
 
-    expect(html).toContain(
-      encodeURIComponent("/_tools/og/preview?subdomain=juan")
-    )
+    expect(html).toContain("/_tools/og/preview?subdomain=juan")
     expect(html).not.toContain("animate-pulse")
-  })
-
-  it("asks for that preview resized, at an address the optimizer can reach", () => {
-    const html = renderToStaticMarkup(
-      <ShowcaseCardImage
-        screenshotUrl={null}
-        screenshotStatus="unknown"
-        subdomain="juan"
-        sizes="380px"
-      />
-    )
-
-    expect(html).toContain("/_next/image?url=")
-    expect(html).toContain(
-      encodeURIComponent(
-        "https://is-pinoy.dev/_tools/og/preview?subdomain=juan"
-      )
-    )
-    expect(html).toContain('sizes="380px"')
   })
 
   it("falls back for a subdomain the manifest knows nothing about", () => {
@@ -62,9 +41,7 @@ describe("ShowcaseCardImage", () => {
       />
     )
 
-    expect(html).toContain(
-      encodeURIComponent("/_tools/og/preview?subdomain=juan")
-    )
+    expect(html).toContain("/_tools/og/preview?subdomain=juan")
     expect(html).not.toContain("animate-pulse")
   })
 
