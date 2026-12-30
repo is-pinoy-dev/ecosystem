@@ -1,4 +1,4 @@
-import { IBM_PLEX_MONO_TTF_BASE64 } from './font.ts'
+import { IBM_PLEX_MONO_WOFF2_BASE64 } from './font.ts'
 
 // ─── Public types ──────────────────────────────────────────────────────────────
 
@@ -171,7 +171,7 @@ const FONT = "'IBM Plex Mono',ui-monospace,'DejaVu Sans Mono',monospace"
 const ADVANCE = 0.6
 
 function fontFaceStyles(): string {
-  return `@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;src:url('data:font/ttf;base64,${IBM_PLEX_MONO_TTF_BASE64}') format('truetype');}`
+  return `@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;src:url('data:font/woff2;base64,${IBM_PLEX_MONO_WOFF2_BASE64}') format('woff2');}`
 }
 
 function mw(text: string, size: number): number {

@@ -30,7 +30,22 @@ export function previewStatusFor(
  * showcase still makes exactly one server-side request for the whole grid.
  */
 export function previewFallbackUrl(subdomain: string): string {
-  const origin =
-    process.env.NEXT_PUBLIC_OG_WORKER_ORIGIN?.replace(/\/+$/, "") ?? ""
-  return `${origin}/_tools/og/preview?subdomain=${encodeURIComponent(subdomain)}`
+  return `${ogWorkerOrigin()}${previewPath(subdomain)}`
+}
+
+/**
+ * The same preview, as an address the image optimizer can fetch. It has to be
+ * absolute: the optimizer resolves a relative one against the Next.js app, which
+ * does not serve `/_tools/og`. The host is allow-listed in next.config.mjs.
+ */
+export function optimizablePreviewUrl(subdomain: string): string {
+  return `${ogWorkerOrigin() || "https://is-pinoy.dev"}${previewPath(subdomain)}`
+}
+
+function ogWorkerOrigin(): string {
+  return process.env.NEXT_PUBLIC_OG_WORKER_ORIGIN?.replace(/\/+$/, "") ?? ""
+}
+
+function previewPath(subdomain: string): string {
+  return `/_tools/og/preview?subdomain=${encodeURIComponent(subdomain)}`
 }

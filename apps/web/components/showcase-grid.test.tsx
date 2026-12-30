@@ -484,7 +484,9 @@ describe("ShowcaseHighlights", () => {
 
     const html = await render(ShowcaseHighlights())
 
-    expect(html).toContain("/_tools/og/preview?subdomain=bravo")
+    expect(html).toContain(
+      encodeURIComponent("/_tools/og/preview?subdomain=bravo")
+    )
     expect(orderOf(html)).toEqual(["bravo", "charlie", "delta", "echo"])
   })
 
@@ -603,6 +605,17 @@ describe("owner avatars", () => {
     const [avatar] = avatarsOf(await render(ShowcaseGrid()))
 
     expect(avatar).toContain("a%20b%2Fc?size=32")
+  })
+
+  it("lazy-loads the highlight previews, which sit far down the landing page", async () => {
+    const previews = imagesOf(await render(ShowcaseHighlights())).filter(
+      (tag) => tag.includes('alt="Preview of')
+    )
+
+    expect(previews.length).toBeGreaterThan(0)
+    for (const preview of previews) {
+      expect(preview).toContain('loading="lazy"')
+    }
   })
 
   it("lazy-loads the highlight avatars too", async () => {

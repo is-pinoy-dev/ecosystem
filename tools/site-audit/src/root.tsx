@@ -76,6 +76,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* The same page is served on every subdomain, where it would compete
+            with the member's own site. The docs cover the tool for searchers. */}
+        <meta name="robots" content="noindex" />
         <meta
           name="theme-color"
           media="(prefers-color-scheme: light)"

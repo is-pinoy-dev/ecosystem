@@ -50,6 +50,12 @@ describe('generateBadgeSvg — subdomain badge', () => {
     expect(svg).toContain('fill="transparent"')
   })
 
+  it('stays small enough to sit in a README', () => {
+    const svg = generateBadgeSvg({ subdomain: 'juan', type: 'member', theme: 'light', notFound: false })
+    expect(svg).toContain('data:font/woff2;base64,')
+    expect(svg.length).toBeLessThan(30_000)
+  })
+
   it('is valid XML (starts with <svg)', () => {
     const svg = generateBadgeSvg({ subdomain: 'juan', type: 'subdomain', theme: 'light', notFound: false })
     expect(svg.trim()).toMatch(/^<svg/)
