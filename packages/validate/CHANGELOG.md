@@ -1,5 +1,13 @@
 # @is-pinoy-dev/validate
 
+## 1.3.1
+
+### Patch Changes
+
+- 1c414ba: Update runtime dependencies to patched releases: `zod` to 4.6.6 or later (GHSA-mrhx-c7xc-m3w5) and `figlet` to 1.11.3 (GHSA-62ch-8vmq-8xm7). The generated JSON Schema carries zod's rewritten email pattern, which accepts the same addresses as before.
+- Updated dependencies [1c414ba]
+  - @is-pinoy-dev/schemas@1.6.1
+
 ## 1.3.0
 
 ### Minor Changes

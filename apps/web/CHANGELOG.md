@@ -1,5 +1,12 @@
 # web
 
+## 0.0.12
+
+### Patch Changes
+
+- Updated dependencies [1c414ba]
+  - @is-pinoy-dev/validate@1.3.1
+
 ## 0.0.11
 
 ### Patch Changes
