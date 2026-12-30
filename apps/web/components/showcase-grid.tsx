@@ -9,6 +9,7 @@ import {
   getRegisteredSubdomains,
   type RegisteredSubdomain,
 } from "@/lib/subdomains"
+import { isHiddenSite } from "@/lib/hidden-sites"
 import { getScreenshotManifest } from "@/lib/screenshot-manifest"
 import { getCapturedSubdomains } from "@/lib/captured-subdomains"
 import {
@@ -61,7 +62,9 @@ async function fetchAllSubdomains(): Promise<SubdomainEntry[]> {
     getShowcaseVisits(),
   ])
 
-  return registered.map((entry) => {
+  const listed = registered.filter((entry) => !isHiddenSite(entry.subdomain))
+
+  return listed.map((entry) => {
     const screenshot = screenshots.get(entry.subdomain)
     const seen = visits?.get(entry.subdomain) ?? null
     return {
