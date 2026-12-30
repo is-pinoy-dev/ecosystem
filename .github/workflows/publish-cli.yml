@@ -13,6 +13,9 @@ jobs:
       contents: write
       pull-requests: write
       packages: write
+      # npm trusted publishing: the job proves its identity to npm with a
+      # short-lived OIDC token, so there is no npm token to store or rotate.
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,20 +31,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # Trusted publishing needs npm 11.5.1 or later. Node 22 ships npm 10.
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Configure npm auth
-        run: |
-          echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
-          echo "//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}" >> ~/.npmrc
-          chmod 600 ~/.npmrc
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build packages
         run: pnpm --filter @is-pinoy-dev/schemas build && pnpm --filter @is-pinoy-dev/validate build && pnpm --filter @is-pinoy-dev/registry build && pnpm --filter @is-pinoy-dev/cli build
@@ -52,4 +47,3 @@ jobs:
           publish: pnpm release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
